@@ -1,0 +1,10 @@
+MediNota · instalación como aplicación (PWA)
+
+1. Sube esta carpeta completa a un alojamiento HTTPS (GitHub Pages, Netlify, Cloudflare Pages) o ábrela localmente con un servidor:
+   python3 -m http.server 8080   (carpeta MediNota)   y entra a http://localhost:8080
+2. Abre la dirección una vez con internet. Se guarda en caché y después funciona sin conexión.
+3. Instala desde el navegador: Chrome/Edge "Instalar aplicación"; iPhone/iPad Safari "Compartir > Agregar a inicio".
+4. También puedes abrir index.html directamente desde el disco: funciona sin conexión, pero sin instalación PWA.
+
+Cada dispositivo tiene su propia base cifrada. Para pasar datos de uno a otro usa "Configuración y respaldo > Respaldo cifrado".
+Si olvidas la contraseña, los datos no se pueden recuperar.
