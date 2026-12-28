@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MediNota · Expediente clínico SOAP</title>
+<meta name="claude:search" content="Expediente clínico electrónico personal para personal de salud, con datos cifrados en el dispositivo, funcionamiento sin conexión y separación entre pacientes reales y casos académicos. Calculadoras vinculadas a la nota (incluye gasometría arterial y venosa), pacientes, notas SOAP de 13 tipos (general, ginecológica, obstétrica, pediátrica, urgencias, ingreso, evolución, interconsulta, referencia, egreso, pre y postoperatoria, procedimiento), signos vitales con gráfica, recetas, addendas, calculadoras clínicas y respaldo. Barra lateral verde, modo claro y oscuro.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123d36">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MediNota">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%BA%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f7f6;--sf:#fff;--tx:#24313b;--mu:#64748b;--bd:#d8e0e6;--pr:#0f766e;--pt:#fff;--S:#2563eb;--O:#0f766e;--A:#b45309;--P:#7c3aed;--dn:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1519;--sf:#182026;--tx:#e6edf1;--mu:#93a4b0;--bd:#2c3a43;--pr:#2dd4bf;--pt:#06201d;--S:#60a5fa;--O:#2dd4bf;--A:#fbbf24;--P:#a78bfa;--dn:#f87171}}
+:root[data-theme="dark"]{--bg:#0f1519;--sf:#182026;--tx:#e6edf1;--mu:#93a4b0;--bd:#2c3a43;--pr:#2dd4bf;--pt:#06201d;--S:#60a5fa;--O:#2dd4bf;--A:#fbbf24;--P:#a78bfa;--dn:#f87171}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+aside{background:#123d36;color:#e6f2ef;padding:16px;display:flex;flex-direction:column;gap:8px;max-height:100vh;position:sticky;top:0}
+aside h1{font-size:18px;margin:0 0 4px}aside input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}aside input::placeholder{color:#b6d3cd}
+aside button{background:transparent;color:#e6f2ef;border-color:rgba(255,255,255,.25);text-align:left}aside button.p{background:#14b8a6;color:#04201c;border:0}
+aside small,aside label{color:#b6d3cd;font-size:12px}
+main{padding:22px;max-width:1000px;width:100%}h2{font-size:20px;margin:0 0 6px}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input[type=checkbox]{width:auto}input[type=range]{padding:0}textarea{min-height:64px;resize:vertical}input[readonly]{opacity:.7}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+button{padding:8px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font:inherit;cursor:pointer}
+button.p{background:var(--pr);color:var(--pt);border-color:var(--pr);font-weight:600}button.d{color:var(--dn)}
+.pt{padding:8px 10px;border-radius:8px;cursor:pointer}.pt:hover,.pt.on{background:rgba(255,255,255,.12)}.pt small{display:block}
+.list{overflow:auto;flex:1;min-height:80px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}.full{margin-bottom:10px}
+.sec{border-left:5px solid}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd)}.mu{color:var(--mu)}
+.alert{background:color-mix(in srgb,var(--dn) 14%,transparent);border:1px solid var(--dn);border-radius:8px;padding:6px 10px;margin:8px 0}
+.hdr{position:sticky;top:0;z-index:5}.note{cursor:pointer}.note:hover{border-color:var(--pr)}.anul{text-decoration:line-through;opacity:.6}
+.kv{margin:0 0 8px}.kv b{display:block;font-size:12px;color:var(--mu)}.kv span{white-space:pre-wrap}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;font-weight:700}.tabs button.on{background:var(--pr);color:var(--pt)}.pane{display:none}.pane.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:left;white-space:nowrap}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{position:static;max-height:none}.list{max-height:170px}main{padding:14px}}
+@media print{aside,button,.tabs{display:none}.app{display:block}.pane{display:block!important}.hdr{position:static}}
+.gaso h2,.gaso h3,.gaso h4{font-family:inherit;font-weight:700;margin:0;line-height:1.15}
+.gaso h3{font-size:1.2rem;margin:26px 0 10px}
+.gaso fieldset{border:0;margin:0 0 18px;padding:0}
+.gaso legend{font-weight:700;padding:0;margin-bottom:8px}
+.gaso .f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gaso .w{grid-column:1/-1}
+.gaso label{display:block;font-size:.85rem;color:var(--mut)}
+.gaso label b{display:block;color:var(--ink);font-weight:400;font-size:.95rem}
+.gaso input{width:100%;margin-top:3px;padding:9px 10px;border:1.5px solid transparent;border-radius:8px;background:var(--inp);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
+.gaso input.hi{border-color:var(--acid)}
+.gaso input.lo{border-color:var(--alk)}
+.gaso input:focus-visible,.gaso button:focus-visible,.gaso summary:focus-visible{outline:2px solid var(--alk);outline-offset:2px}
+.gaso .ref{font-size:.78rem;color:var(--mut)}
+.gaso #form[data-mode="art"] .v,.gaso #form[data-mode="ven"] .a{display:none}
+.gaso .phs{margin:-2px 0 4px}
+.gaso .phs input{-webkit-appearance:none;appearance:none;height:12px;border:0;border-radius:6px;padding:0;margin:4px 0 0;background:var(--trk);cursor:pointer}
+.gaso .phs input::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:26px;border-radius:3px;background:var(--ink);border:2px solid var(--card);cursor:grab}
+.gaso .phs input::-moz-range-thumb{width:5px;height:24px;border-radius:3px;background:var(--ink);border:2px solid var(--card);cursor:grab}
+.gaso .phs.vacio input::-webkit-slider-thumb{opacity:.3}
+.gaso .phs.vacio input::-moz-range-thumb{opacity:.3}
+.gaso .tk{position:relative;height:1.3em;margin-top:6px;font-size:.78rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.gaso .tk span{position:absolute;transform:translateX(-50%)}
+.gaso .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--inp);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.gaso .seg button{border:0;border-radius:0;padding:10px}
+.gaso .seg button[aria-pressed="true"]{background:var(--btn);color:var(--btnt)}
+.gaso button{font:inherit;font-weight:700;font-size:.92rem;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.gaso button.main{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+.gaso button.sm{padding:5px 10px;font-size:.82rem}
+.gaso .btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.gaso #msg{font-size:.9rem;margin:10px 0 0;min-height:1.3em}
+.gaso .empty{color:var(--mut);padding:26px 6px;text-align:center}
+.gaso .top{display:flex;justify-content:flex-end;margin-bottom:6px}
+.gaso .dx{border-left:5px solid var(--t);padding:2px 0 2px 16px;margin-bottom:20px}
+.gaso .dx>small{color:var(--t);font-weight:700;font-size:1rem}
+.gaso .dx h2{font-size:clamp(1.5rem,3.2vw,2.1rem);margin:2px 0 6px}
+.gaso .dx p{margin:0;color:var(--mut)}
+.gaso .dx h4{margin:14px 0 4px;font-size:1.05rem}
+.gaso .dx ul{margin:0;padding-left:20px}
+.gaso .tw{overflow-x:auto;margin-bottom:6px}
+.gaso .rt{width:100%;border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums}
+.gaso .rt th{text-align:left;font-weight:400;color:var(--mut);font-size:.85rem;padding:6px 10px}
+.gaso .rt td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.gaso .rt .hi{color:var(--acid);font-weight:700}
+.gaso .rt .lo{color:var(--alk);font-weight:700}
+.gaso .rt .no{color:var(--ok)}
+.gaso .warn{background:var(--inp);border-left:4px solid var(--mix);border-radius:8px;padding:10px 12px;margin:14px 0;font-size:.95rem}
+.gaso ol{margin:0;padding-left:22px}
+.gaso li{margin-bottom:6px;max-width:76ch}
+.gaso .cz{background:var(--inp);border-left:4px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.gaso .cz.hi{border-left-color:var(--acid)}
+.gaso .cz.lo{border-left-color:var(--alk)}
+.gaso .cz h4{font-size:1.05rem}
+.gaso .cz h4 small,.gaso .cz li small{font-size:.85rem;font-weight:400;color:var(--mut)}
+.gaso .cz ul{margin:6px 0 0;padding-left:20px}
+.gaso .cz em{color:var(--mut)}
+.gaso details{background:var(--inp);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.gaso summary{cursor:pointer;font-weight:700}
+.gaso details .btns{margin:10px 0}
+.gaso #q{max-width:380px;margin:0 0 14px}
+.gaso{--acid:#c2410c;--alk:#1d4ed8;--ok:#15803d;--mix:#b45309;--inp:var(--bg);--line:var(--bd);--mut:var(--mu);--ink:var(--tx);--btn:var(--pr);--btnt:var(--pt);--card:var(--sf)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gaso{--acid:#ef8a76;--alk:#7fb0e8;--ok:#6cc294;--mix:#e3ab55}}
+:root[data-theme="dark"] .gaso{--acid:#ef8a76;--alk:#7fb0e8;--ok:#6cc294;--mix:#e3ab55}
+.gg{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:900px){.gg{grid-template-columns:340px 1fr;align-items:start}}
+details.card>summary{cursor:pointer}
+
+#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+.col{min-width:0}.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px}.seg2 button{text-align:center}.seg2 button.on{background:#14b8a6;color:#04201c;border:0;font-weight:700}
+#bn{padding:6px 22px;font-size:13px;font-weight:700}.bn-r{background:color-mix(in srgb,var(--dn) 16%,transparent);color:var(--dn)}.bn-a{background:color-mix(in srgb,var(--S) 16%,transparent);color:var(--S)}
+.po{display:none}
+:root:not([data-theme=light]){color-scheme:dark;--bg:#070B17;--sf:#0F1628;--tx:#E8F1FF;--mu:#93a8c8;--bd:#223255;--pr:#2F5BFF;--pt:#fff}
+:root:not([data-theme=light]) aside{background:#0a1122}
+:root:not([data-theme=light]) :is(h1,h2){color:#00D4FF}
+:is(input,select,textarea,button):focus-visible{outline:2px solid #00D4FF}
+:root:not([data-theme=light]) :is(button.p,.seg2 button.on){background:#2F5BFF;color:#fff;box-shadow:0 0 10px #2F5BFF99}
+@media print{:root:root:root{color-scheme:light;--bg:#fff;--sf:#fff;--tx:#000;--mu:#333;--bd:#bbb}.po{display:block}main .row,main textarea,main input,#sv{display:none!important}main{max-width:none;padding:0}h2{color:#000!important}.card{break-inside:auto}}
+</style>
+</head>
+<body>
+<div class="app" id="app" style="visibility:hidden">
+<aside>
+ <h1>🩺 MediNota</h1>
+ <div class="seg2"><button id="mr" onclick="switchData('real')">Reales</button><button id="ma" onclick="switchData('acad')">Académicos</button></div>
+ <button onclick="home()">Inicio</button><button onclick="calcView()">Calculadoras</button><button onclick="cfgView()">Configuración y respaldo</button><button onclick="lockNow()">🔒 Bloquear</button>
+ <input id="q" placeholder="Buscar nombre, expediente, CURP…" oninput="renderSide()">
+ <button class="p" onclick="pForm()">+ Nuevo paciente</button>
+ <div class="list" id="side"></div>
+ <label><input type="checkbox" id="bj" onchange="renderSide()"> Ver pacientes dados de baja</label>
+ <small id="sv">Datos cifrados (AES-256) en este dispositivo.</small>
+</aside>
+<div class="col"><div id="bn"></div><main id="main"></main></div>
+</div>
+<div id="lock"></div>
+<script src="cie10.js"></script>
+<script>
+let db={patients:[],log:[],cfg:{}},dbs=null,dmode='real',KEY=null,SALT=null,idb=null,dirty=false,pt=null,busy=Promise.resolve(),pend=null,LEG=null,fails=0,it,sel=null,conf=null,cur=null,ctype='',ok2=false,tm;
+
+// ---- Cifrado (AES-256-GCM, clave PBKDF2) y base local IndexedDB ----
+const TE=new TextEncoder(),TD=new TextDecoder();
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pass,salt){const k=await crypto.subtle.importKey('raw',TE.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function enc(o,key){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},key||KEY,TE.encode(JSON.stringify(o)))}}
+async function dec(r,key){return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},key||KEY,r.ct)))}
+const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open('medinota',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const idbGet=k=>new Promise((ok,no)=>{const r=idb.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const idbPutMany=es=>new Promise((ok,no)=>{const t=idb.transaction('kv','readwrite'),s=t.objectStore('kv');es.forEach(([k,v])=>s.put(v,k));t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)});
+const ind=t=>{const e=$('sv');if(e)e.textContent=t};
+const fresh=()=>({patients:[],log:[],cfg:{}});
+async function doFlush(){if(!dirty||!KEY||!dbs)return;dirty=false;try{await idbPutMany([['data:real',await enc(dbs.real)],['data:acad',await enc(dbs.acad)]]);ind('Guardado cifrado ✓ '+new Date().toLocaleTimeString('es-MX',{timeStyle:'short'}))}catch(e){dirty=true;ind('⚠ No se pudo guardar')}}
+const flush=()=>busy=busy.then(doFlush);
+const save=()=>{dirty=true;clearTimeout(pt);pt=setTimeout(flush,250)};
+const validData=d=>d&&Array.isArray(d.patients)&&d.patients.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Array.isArray(p.notes)&&p.notes.every(n=>n&&typeof n.id==='string'&&TYPES[n.type]&&n.d&&typeof n.d==='object'));
+const norm=d=>{const o={...fresh(),...d};o.log=o.log||[];o.cfg=o.cfg||{};return o};
+async function setup(p){SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await derive(p,SALT);dbs={real:fresh(),acad:fresh()};dbs.acad.cfg=dbs.real.cfg;await idbPutMany([['meta',{salt:SALT,check:await enc({ok:1})}],['data:real',await enc(dbs.real)],['data:acad',await enc(dbs.acad)]])}
+async function unlock(p){
+ const m=await idbGet('meta'),key=await derive(p,m.salt);
+ try{await dec(m.check,key)}catch(e){return false}
+ const load=async k=>{const r=await idbGet(k);return r?norm(await dec(r,key)):fresh()};
+ const real=await load('data:real'),acad=await load('data:acad');
+ KEY=key;SALT=m.salt;dbs={real,acad};dbs.acad.cfg=dbs.real.cfg;return true;
+}
+function lockUI(kind,err){
+ $('lock').style.display='flex';$('app').style.visibility='hidden';const s=kind==='setup';
+ $('lock').innerHTML=`<div class="card" style="max-width:430px;width:100%"><h2>🩺 MediNota</h2><p class="mu">${s?'Crea una contraseña para cifrar tus expedientes en este dispositivo. Al entrar recibirás una <b>clave de recuperación</b>; sin ella y sin contraseña los datos no se pueden descifrar. Haz respaldos cifrados con frecuencia.':'Escribe tu contraseña para descifrar los expedientes.'}</p><label>Contraseña</label><input id="lp" type="password" autocomplete="${s?'new-password':'current-password'}">${s?'<label style="margin-top:8px">Confirmar contraseña (mínimo 8 caracteres)</label><input id="lp2" type="password" autocomplete="new-password">':''}<div class="alert" style="display:${err?'block':'none'}">${esc(err||'')}</div><div class="row" style="margin:12px 0 0"><button class="p" id="lb" onclick="lockGo('${kind}')">${s?'Crear y entrar':'Desbloquear'}</button></div></div>`;
+ document.querySelectorAll('#lock input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')lockGo(kind)});$('lp').focus();
+}
+async function lockGo(kind){
+ const p=$('lp').value;$('lb').disabled=true;
+ try{
+  if(kind==='setup'){if(p.length<8)return lockUI(kind,'La contraseña necesita al menos 8 caracteres.');if(p!==$('lp2').value)return lockUI(kind,'Las contraseñas no coinciden.');await setup(p)}
+  else if(!await unlock(p)){fails++;await new Promise(r=>setTimeout(r,Math.min(fails,5)*1000));return lockUI(kind,'Contraseña incorrecta.')}
+  fails=0;enter();
+ }catch(e){lockUI(kind,'Error: '+e.message)}
+}
+function enter(){
+ $('lock').style.display='none';$('lock').innerHTML='';$('app').style.visibility='visible';dmode='real';db=dbs.real;
+ try{LEG=JSON.parse(localStorage.getItem('notasmed'));if(!(LEG&&validData(LEG)&&LEG.patients.length))LEG=null}catch(e){LEG=null}
+ syncUI();renderSide();home();bump();
+}
+async function lockNow(){
+ clearTimeout(it);try{if($('nd'))auto(1)}catch(e){}
+ await flush();KEY=null;dbs=null;db=fresh();sel=null;cur=null;conf=null;LEG=null;$('main').innerHTML='';$('side').innerHTML='';lockUI('unlock');
+}
+const flushDraft=()=>{if(pend){clearTimeout(tm);const r=pend;pend=null;r()}};
+document.addEventListener('pointerdown',flushDraft,true);
+const bump=()=>{clearTimeout(it);if(KEY)it=setTimeout(lockNow,6e5)};
+['pointerdown','keydown','input','scroll'].forEach(e=>document.addEventListener(e,bump,true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flushDraft();flush()}});
+async function switchData(m){if($('nd'))auto(1);await flush();dmode=m;db=dbs[m];sel=null;cur=null;conf=null;syncUI();renderSide();home()}
+function syncUI(){const r=dmode==='real';$('mr').classList.toggle('on',r);$('ma').classList.toggle('on',!r);$('bn').className=r?'bn-r':'bn-a';$('bn').textContent=r?'● PACIENTES REALES · información confidencial':'● CASOS ACADÉMICOS · datos simulados; no registres pacientes reales aquí'}
+const legCard=()=>LEG?`<div class="alert"><b>Se encontraron ${LEG.patients.length} paciente(s) del prototipo anterior guardados sin cifrar.</b><div class="row" style="margin:8px 0 0"><button class="p" onclick="legImp('real')">Importar a Reales</button><button onclick="legImp('acad')">Importar a Académicos</button><button class="d" onclick="legDel(this)">Eliminar sin importar</button></div></div>`:'';
+async function legImp(m){
+ const ids=new Set(dbs[m].patients.map(p=>p.id));LEG.patients.forEach(p=>{if(ids.has(p.id))p.id=uid();dbs[m].patients.push(p)});
+ save();await flush();if(!dirty){try{localStorage.removeItem('notasmed')}catch(e){}}LEG=null;if(m!==dmode)switchData(m);else{renderSide();home()}
+}
+function legDel(b){if(b.dataset.a){try{localStorage.removeItem('notasmed')}catch(e){}LEG=null;home()}else{b.dataset.a=1;b.textContent='Confirmar eliminación'}}
+const $=id=>document.getElementById(id),P_=()=>db.patients.find(p=>p.id===sel);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),now=()=>new Date().toISOString();
+const fmt=i=>new Date(i).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
+const log=(a,pid)=>{db.log.push({t:now(),u:db.cfg.medico||'sin nombre',a,pid});db.log=db.log.slice(-500)};
+const age=(d,ref)=>{if(!d)return'';const b=new Date(String(d).slice(0,10)+'T00:00'),n=ref?new Date(ref):new Date();if(isNaN(b)||b>n)return'fecha inválida';let m=(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())m--;return m<24?m+' meses':Math.floor(m/12)+' años'};
+
+// ---- Configuración clínica: [id, etiqueta, tipo, min, max]  t=texto d=fecha a=área n=número r=calculado e=EVA ----
+const VIT=[['sis','TA sistólica (mmHg)','n',50,260],['dia','TA diastólica (mmHg)','n',30,160],['pam','PAM (calculada)','r'],['fc','FC (lpm)','n',20,250],['fr','FR (rpm)','n',4,70],['temp','Temp (°C)','n',32,43],['spo2','SatO₂ (%)','n',50,100],['o2','O₂ suplementario / dispositivo','t'],['peso','Peso (kg)','n',0.3,400],['talla','Talla (cm)','n',20,250],['imc','IMC','r'],['glu','Glucemia (mg/dL)','n',10,1000],['pabd','Perím. abdominal (cm)','n',30,250],['conc','Estado de conciencia','t']];
+const SYS=[['e_gral','General: estado, hidratación, nutrición'],['e_cab','Cabeza y cuello'],['e_neu','Neurológico: Glasgow, pupilas, fuerza, reflejos'],['e_car','Cardiovascular: ruidos, ritmo, pulsos, llenado capilar'],['e_res','Respiratorio: murmullo, ruidos agregados, esfuerzo'],['e_dig','Digestivo: inspección, auscultación, percusión, palpación'],['e_gu','Genitourinario'],['e_mus','Musculoesquelético'],['e_teg','Tegumentario']].map(([k,l])=>[k,l,'a']);
+const GPAC=[['g','Gestas','t'],['p','Partos','t'],['ab','Abortos','t'],['c','Cesáreas','t']];
+const TYPES={
+general:{n:'Medicina general'},
+gineco:{n:'Ginecológica',S:[['menarca','Menarca (años)','t'],['ritmo','Ritmo menstrual','t'],['fum','FUM','d'],['ivsa','IVSA (años)','t'],['parejas','Parejas sexuales','t'],['mpf','Método de planificación familiar','t'],['pap','Último Papanicolaou','d'],['mastografia','Última mastografía','d'],...GPAC,['sintgin','Flujo, dolor pélvico, sangrado, dispareunia','a'],['ets','Antecedentes de ITS','a']],O:[['mamas','Exploración de mamas','a'],['genext','Genitales externos','a'],['espec','Especuloscopía (cérvix, flujo)','a'],['tacto','Tacto bimanual (útero, anexos)','a'],['usg','Ultrasonido pélvico / estudios','a']]},
+obst:{n:'Gineco-obstétrica (prenatal)',S:[...GPAC,['fum','FUM','d'],['fumc','FUM confiable / datación por USG','t'],['riesgo','Factores de riesgo obstétrico','a'],['movfet','Movimientos fetales','t'],['sangrado','Sangrado / pérdida de líquido','t'],['sintobs','Síntomas de alarma (cefalea, acúfenos, fosfenos, epigastralgia)','a'],['vitaminas','Ácido fólico / hierro / suplementos','t']],O:[['sdg','SDG (calculada por FUM)','r'],['fpp','FPP (Naegele, orientativa)','r'],['au','Altura uterina (cm)','t'],['fcf','FCF (lpm)','t'],['present','Situación / presentación fetal','t'],['edema','Edema / reflejos','t'],['tactoo','Tacto vaginal','a'],['usg','Ultrasonido obstétrico','a'],['labs','Laboratorios','a']]},
+pedia:{n:'Pediátrica',S:[['perinat','Antecedentes perinatales (SDG, vía, Apgar)','a'],['pesonac','Peso al nacer (g)','t'],['alim','Alimentación (lactancia, ablactación)','a'],['vacunas','Esquema de vacunación','a'],['desarrollo','Desarrollo psicomotor','a']],O:[['pc','Perímetro cefálico (cm)','t'],['percentil','Percentiles peso/talla/IMC','t'],['hidrat','Hidratación','t']]},
+urg:{n:'Urgencias',S:[['sample','SAMPLE: signos, alergias, medicamentos, antecedentes, última ingesta, eventos','a']],O:[['triage','Triage','t'],['abcde','Evaluación ABCDE','a'],['glasgow','Glasgow','t'],['gabinete','Laboratorio y gabinete','a']],P:[['destino','Reevaluación y destino','a']]},
+ingreso:{n:'Nota de ingreso',S:[['servicio','Servicio / motivo de ingreso','t']],O:[['gabinete','Laboratorio y gabinete','a']],P:[['indhosp','Indicaciones de ingreso (dieta, soluciones, cuidados)','a']]},
+evol:{n:'Nota de evolución',S:[['evsub','Evolución en las últimas 24 h','a']],O:[['balance','Balance hídrico','a'],['labs','Estudios nuevos','a']]},
+inter:{n:'Interconsulta',S:[['servicio','Servicio solicitado','t'],['prio','Prioridad','t'],['pregunta','Pregunta clínica concreta','a']],O:[['resumen','Resumen de hallazgos y estudios','a']]},
+ref:{n:'Referencia',S:[['unidad','Unidad / servicio de destino','t'],['mrf','Motivo de envío','a']],P:[['tras','Tratamiento otorgado y condiciones de traslado','a']]},
+egreso:{n:'Nota de egreso',S:[['fing','Fecha de ingreso','d'],['dxing','Diagnóstico de ingreso','a']],O:[['condeg','Condiciones al egreso','a'],['resumen','Resumen de evolución y complicaciones','a']],P:[['pend','Pendientes y medicamentos al alta','a']]},
+preop:{n:'Preoperatoria',S:[['cirugia','Cirugía propuesta','t'],['asa','Riesgo ASA / quirúrgico','t']],O:[['via','Vía aérea','t'],['labspre','Laboratorio y gabinete preoperatorio','a']],P:[['ayuno','Ayuno, profilaxis y preparación','a'],['consent','Consentimiento informado (quién y cuándo)','a']]},
+postop:{n:'Postoperatoria',S:[['cirugia','Cirugía realizada','t']],O:[['anest','Anestesia','t'],['hallq','Hallazgos transoperatorios','a'],['sangq','Sangrado','t'],['herida','Herida, drenajes, sondas','a'],['compl','Complicaciones','a']]},
+proc:{n:'Nota de procedimiento',S:[['indic','Indicación','t']],O:[['tecnica','Técnica y material','a'],['hallp','Hallazgos','a'],['compl','Complicaciones','a']],P:[['consent','Consentimiento informado','a']]}
+};
+const SEC={
+S:{t:'S · Subjetivo',c:'var(--S)',f:t=>[['motivo','Motivo de consulta *','a'],['pa','Padecimiento actual','a'],['inicio','Inicio (fecha/hora; súbito o gradual)','t'],['loc','Localización / irradiación','t'],['car','Características','t'],['eva','Dolor (EVA 0-10)','e'],['dur','Duración / frecuencia','t'],['agrav','Desencadenantes / agravantes','t'],['aten','Atenuantes','t'],['asoc','Síntomas asociados','a'],['txprev','Tratamientos previos y respuesta','a'],...(TYPES[t].S||[]),['aparatos','Interrogatorio por aparatos y sistemas','a']]},
+O:{t:'O · Objetivo',c:'var(--O)',f:t=>[...VIT,...SYS,...(TYPES[t].O||[]),['otros','Otros hallazgos / resultados','a']]},
+A:{t:'A · Análisis',c:'var(--A)',f:t=>[['dx','Diagnóstico principal *','a'],['cie','CIE-10','t'],['dx2','Diagnósticos secundarios','a'],['difer','Diagnósticos diferenciales','a'],['interp','Interpretación de resultados','a'],['integ','Integración clínica','a'],['pron','Pronóstico','t']]},
+P:{t:'P · Plan',c:'var(--P)',f:t=>[['tx','Tratamiento farmacológico (fármaco, dosis, vía, frecuencia, duración)','a'],['txnf','Tratamiento no farmacológico','a'],['lab','Estudios de laboratorio','a'],['gab','Estudios de gabinete','a'],['ic','Interconsultas / referencia','a'],['proc','Procedimientos','a'],['ind','Indicaciones generales','a'],['alarma','Datos de alarma','a'],['edu','Educación al paciente','a'],['seg','Seguimiento','a'],['cita','Próxima cita','d'],...(TYPES[t].P||[])]}
+};
+const PF=[['name','Nombre completo *'],['dob','Fecha de nacimiento','date'],['sex','Sexo registrado','sel'],['gen','Identidad de género (opcional)'],['curp','CURP'],['exp','No. de expediente'],['tel','Teléfono'],['mail','Correo electrónico'],['dom','Domicilio'],['emer','Contacto de emergencia'],['tutor','Responsable legal / tutor'],['sangre','Grupo sanguíneo y Rh'],['ocup','Ocupación']];
+const PA=[['alergias','Alergias (una por línea: sustancia · reacción · gravedad)'],['meds','Medicamentos actuales (nombre, dosis, vía, frecuencia)'],['problemas','Problemas clínicos activos'],['ahf','Heredofamiliares'],['app','Personales patológicos'],['apnp','Personales no patológicos'],['quir','Quirúrgicos'],['transf','Transfusionales'],['inmun','Inmunizaciones']];
+
+// ---- Navegación ----
+const plano=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function renderSide(){
+ const q=plano($('q').value||''),bj=$('bj').checked;
+ const ps=db.patients.filter(p=>(bj||!p.baja)&&plano([p.name,p.exp,p.curp,p.tel].join(' ')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+ $('side').innerHTML=ps.map(p=>`<div class="pt ${p.id===sel?'on':''}" onclick="open_('${p.id}')"><b>${esc(p.name)}</b><small>${esc(age(p.dob))} · ${p.notes.length} nota(s)${p.baja?' · baja':''}</small></div>`).join('')||'<small>Sin pacientes.</small>';
+}
+function open_(id){sel=id;conf=null;renderSide();detail()}
+function home(){
+ sel=null;renderSide();const t=new Date().toLocaleDateString('en-CA'),ns=[];
+ db.patients.forEach(p=>p.notes.forEach(n=>ns.push({p,n})));
+ const dr=ns.filter(x=>x.n.st==='b'),hoy=ns.filter(x=>x.n.date.slice(0,10)===t&&!x.n.anul).length;
+ const ci=ns.filter(x=>x.n.d.cita&&x.n.d.cita>=t&&!x.n.anul).sort((a,b)=>a.n.d.cita.localeCompare(b.n.d.cita)).slice(0,8);
+ const ult=[...db.patients].filter(p=>p.notes.length&&!p.baja).sort((a,b)=>Math.max(...b.notes.map(n=>+new Date(n.date)))-Math.max(...a.notes.map(n=>+new Date(n.date)))).slice(0,6);
+ const li=(a,f)=>a.length?a.map(f).join(''):'<p class="mu">Nada pendiente.</p>';
+ $('main').innerHTML=`${legCard()}<h2>Panel de trabajo</h2><p class="mu">${db.cfg.medico?esc(db.cfg.medico):'Configura tu nombre y cédula en “Configuración” para poder firmar notas.'}</p>
+ <div class="grid"><div class="card"><div class="mu">Pacientes activos</div><h2>${db.patients.filter(p=>!p.baja).length}</h2></div><div class="card"><div class="mu">Notas de hoy</div><h2>${hoy}</h2></div><div class="card"><div class="mu">Pendientes de firma</div><h2>${dr.length}</h2></div></div>
+ <div class="card"><b>Notas pendientes de firma</b>${li(dr,x=>`<div class="pt" style="color:inherit" onclick="sel='${x.p.id}';nForm(null,'${x.n.id}')">${esc(x.p.name)} · ${TYPES[x.n.type].n} · ${fmt(x.n.date)}</div>`)}</div>
+ <div class="card"><b>Próximas citas</b>${li(ci,x=>`<div class="pt" style="color:inherit" onclick="open_('${x.p.id}')">${x.n.d.cita} · ${esc(x.p.name)}</div>`)}</div>
+ <div class="card"><b>Últimos expedientes</b>${li(ult,p=>`<div class="pt" style="color:inherit" onclick="open_('${p.id}')">${esc(p.name)}</div>`)}</div>`;
+}
+
+// ---- Pacientes ----
+function pForm(id){
+ const p=id?db.patients.find(x=>x.id===id):{};
+ $('main').innerHTML=`<div class="card"><h2>${id?'Editar':'Nuevo'} paciente</h2><div class="grid">${PF.map(([k,l,t])=>`<div><label>${l}</label>${t==='sel'?`<select id="pf_${k}">${['','Femenino','Masculino','Intersexual / otro'].map(o=>`<option ${o===p[k]?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="pf_${k}" type="${t||'text'}" value="${esc(p[k]||'')}">`}</div>`).join('')}</div>
+ ${PA.map(([k,l])=>`<div class="full"><label>${l}</label><textarea id="pf_${k}">${esc(p[k]||'')}</textarea></div>`).join('')}
+ <div id="msg"></div><div class="row"><button class="p" onclick="pSave('${id||''}')">Guardar</button><button onclick="${id?`open_('${id}')`:'home()'}">Cancelar</button></div></div>`;
+}
+function pSave(id){
+ const g=k=>$('pf_'+k).value.trim(),err=[];
+ if(!g('name'))err.push('El nombre es obligatorio.');
+ if(g('dob')&&new Date(g('dob'))>new Date())err.push('La fecha de nacimiento no puede ser futura.');
+ if(err.length){$('msg').innerHTML=`<div class="alert">${err.join('<br>')}</div>`;return}
+ const d={};[...PF,...PA].forEach(([k])=>d[k]=g(k));
+ d.curp=(d.curp||'').toUpperCase();
+ const av=[],nom=t=>plano(t).replace(/\s+/g,' ').trim();
+ if(d.curp&&!/^[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$/.test(d.curp))av.push('El formato de la CURP no es válido.');
+ const dup=db.patients.find(p=>p.id!==id&&((d.curp&&p.curp&&p.curp.toUpperCase()===d.curp)||(nom(p.name)===nom(d.name)&&(p.dob||'')===(d.dob||''))));
+ if(dup)av.push('Posible paciente duplicado: '+esc(dup.name)+(dup.baja?' (dado de baja)':'')+'.');
+ const firma=JSON.stringify([id,d.name,d.dob,d.curp]);
+ if(av.length&&dupOk!==firma){dupOk=firma;$('msg').innerHTML=`<div class="alert">⚠ ${av.join('<br>')}<br>Vuelve a presionar Guardar para continuar.</div>`;return}
+ if(id){Object.assign(db.patients.find(p=>p.id===id),d);log('Ficha editada',id)}else{const n={id:uid(),notes:[],recetas:[],...d};db.patients.push(n);id=n.id;log('Paciente creado',id)}
+ save();open_(id);
+}
+function pBaja(){const p=P_();p.baja=!p.baja;log(p.baja?'Baja':'Reactivación',p.id);save();conf=null;renderSide();detail()}
+
+function detail(){
+ const p=P_();if(!p)return home();
+ const notes=[...p.notes].sort((a,b)=>b.date.localeCompare(a.date)),al=(p.alergias||'').split('\n').filter(Boolean);
+ const ant=PA.slice(3).filter(([k])=>p[k]).map(([k,l])=>`<div class="kv"><b>${l}</b><span>${esc(p[k])}</span></div>`).join('');
+ const dat=[['CURP',p.curp],['Correo',p.mail],['Domicilio',p.dom],['Emergencia',p.emer],['Tutor',p.tutor],['Ocupación',p.ocup],['Género',p.gen]].filter(x=>x[1]).map(x=>`<div class="kv"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('');
+ $('main').innerHTML=`<div class="card hdr"><div class="row" style="justify-content:space-between;margin:0"><div><h2>${esc(p.name)} ${p.baja?'<span class="tag">BAJA</span>':''}</h2><span class="mu">${[age(p.dob),p.sex,p.exp&&'Exp. '+p.exp,p.sangre,p.tel&&'Tel. '+p.tel].filter(Boolean).map(esc).join(' · ')}</span></div>
+ <div class="row" style="margin:0"><button onclick="pForm('${p.id}')">Editar ficha</button>${conf==='p'?`<button class="d" onclick="pBaja()">Confirmar</button><button onclick="conf=null;detail()">No</button>`:`<button class="d" onclick="conf='p';detail()">${p.baja?'Reactivar':'Dar de baja'}</button>`}</div></div>
+ <div class="alert">⚠ <b>Alergias:</b> ${al.length?al.map(esc).join(' | '):'no documentadas'}</div>
+ ${p.problemas?`<div><b>Problemas activos:</b> ${esc(p.problemas.replace(/\n/g,' · '))}</div>`:''}${p.meds?`<div><b>Medicamentos:</b> ${esc(p.meds.replace(/\n/g,' · '))}</div>`:''}</div>
+ <details class="card"><summary><b>Ficha y antecedentes</b></summary><div class="grid" style="margin-top:10px">${dat}</div>${ant||'<span class="mu">Sin antecedentes registrados.</span>'}</details>
+ <div class="card"><h2>Nueva nota</h2><div class="row"><select id="nt" style="width:auto">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select><button class="p" onclick="nForm($('nt').value)">Crear nota SOAP</button><button onclick="rForm()">Nueva receta</button></div></div>
+ ${vit(p)}${recetas(p)}
+ <h2>Notas anteriores (${notes.length})</h2>
+ ${notes.map(n=>`<div class="card note ${n.anul?'anul':''}" onclick="${n.st==='b'?`nForm(null,'${n.id}')`:`nView('${n.id}')`}"><div class="row" style="margin:0"><span class="tag">${TYPES[n.type].n}</span>${n.st==='b'?'<span class="tag" style="color:var(--A)">Borrador</span>':''}${n.anul?'<span class="tag">Anulada</span>':''}<b>${fmt(n.date)}</b></div><div class="mu">${esc((n.d.motivo||'').slice(0,110))}</div><div><b>Dx:</b> ${esc((n.d.dx||'—').slice(0,110))}</div></div>`).join('')||'<p class="mu">Aún no hay notas.</p>'}
+ <details class="card"><summary>Bitácora de acciones</summary>${db.log.filter(l=>l.pid===p.id).slice(-15).reverse().map(l=>`<div class="mu">${fmt(l.t)} · ${esc(l.u)} · ${esc(l.a)}</div>`).join('')||'Sin registros.'}</details>`;
+ if($('vk'))chart();
+}
+
+// ---- Signos vitales ----
+const VK=[['sis','TA sistólica'],['dia','TA diastólica'],['fc','FC'],['fr','FR'],['temp','Temp'],['spo2','SatO₂'],['peso','Peso'],['imc','IMC'],['glu','Glucemia']];
+const vrows=p=>p.notes.filter(n=>!n.anul&&VK.some(k=>n.d[k[0]])).sort((a,b)=>a.date.localeCompare(b.date));
+function vit(p){
+ const r=vrows(p);if(!r.length)return'';
+ return`<div class="card"><h2>Signos vitales</h2><div class="row"><select id="vk" style="width:auto" onchange="chart()">${VK.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select></div><div id="ch"></div><div style="overflow-x:auto"><table><tr><th>Fecha</th><th>TA</th><th>FC</th><th>FR</th><th>Temp</th><th>SatO₂</th><th>Peso</th><th>IMC</th><th>Glu</th></tr>${r.slice(-8).reverse().map(n=>{const d=n.d;return`<tr><td>${fmt(n.date)}</td><td>${d.sis||'–'}/${d.dia||'–'}</td><td>${d.fc||'–'}</td><td>${d.fr||'–'}</td><td>${d.temp||'–'}</td><td>${d.spo2||'–'}</td><td>${d.peso||'–'}</td><td>${d.imc||'–'}</td><td>${d.glu||'–'}</td></tr>`}).join('')}</table></div></div>`;
+}
+function chart(){
+ const p=P_(),k=$('vk').value,pts=vrows(p).filter(n=>n.d[k]).map(n=>[+new Date(n.date),parseFloat(n.d[k])]);
+ if(pts.length<2){$('ch').innerHTML='<p class="mu">Se necesitan al menos 2 mediciones para graficar.</p>';return}
+ const xs=pts.map(a=>a[0]),ys=pts.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),X=x=>30+(x-x0)/(x1-x0||1)*350,Y=y=>100-(y-y0)/(y1-y0||1)*80;
+ $('ch').innerHTML=`<svg viewBox="0 0 400 120" style="width:100%;max-width:560px"><polyline fill="none" stroke="var(--pr)" stroke-width="2" points="${pts.map(a=>X(a[0])+','+Y(a[1])).join(' ')}"/>${pts.map(a=>`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="3.5" fill="var(--pr)"/>`).join('')}<text x="2" y="24" font-size="10" fill="var(--mu)">${y1}</text><text x="2" y="104" font-size="10" fill="var(--mu)">${y0}</text></svg>`;
+}
+
+// ---- Notas ----
+const fh=([k,l,t,a,b])=>{
+ if(t==='a')return`<div class="full"><label>${l}</label><textarea data-k="${k}" ${k.startsWith('e_')?'placeholder="Hallazgos o «No explorado»"':''}></textarea></div>`;
+ if(t==='e')return`<div><label>${l}: <b>–</b></label><input type="range" min="0" max="10" data-k="${k}" oninput="this.dataset.t=1;this.parentNode.querySelector('b').textContent=this.value"></div>`;
+ return`<div><label>${l}</label><input data-k="${k}" type="${t==='d'?'date':t==='n'?'number':'text'}" ${t==='n'?`step="any" data-min="${a}" data-max="${b}"`:''} ${t==='r'?'readonly':''}></div>`;
+};
+const rf=fs=>{let o='',g='';const fl=()=>{if(g)o+=`<div class="grid">${g}</div>`;g=''};fs.forEach(f=>{if(f[2]==='a'){fl();o+=fh(f)}else g+=fh(f)});fl();return o};
+const gv=k=>document.querySelector(`#main [data-k="${k}"]`);
+function nForm(type,id){
+ const p=P_();cur=id?p.notes.find(n=>n.id===id):null;ctype=cur?cur.type:type;
+ const al=(p.alergias||'').split('\n').filter(Boolean);
+ $('main').innerHTML=`<div class="card"><h2>${TYPES[ctype].n}</h2><span class="mu">${esc(p.name)} · ${esc(age(p.dob))}</span>${al.length?`<div class="alert">⚠ Alergias: ${al.map(esc).join(' | ')}</div>`:''}
+ <div class="row" style="margin-top:8px"><div><label>Fecha y hora</label><input type="datetime-local" id="nd" style="width:auto"></div><span id="st" class="mu"></span></div></div>
+ ${calcPanel()}<div class="tabs">${['S','O','A','P'].map(s=>`<button id="tb_${s}" onclick="tab('${s}')">${s}</button>`).join('')}</div>
+ ${['S','O','A','P'].map(s=>`<div class="pane card sec" id="pn_${s}" style="border-color:${SEC[s].c}"><h3 style="color:${SEC[s].c};margin-top:0">${SEC[s].t}</h3>${rf(SEC[s].f(ctype))}</div>`).join('')}
+ <div id="msg"></div><div class="row"><button class="p" onclick="sign()">Firmar y cerrar nota</button><button onclick="auto(1)">Guardar borrador</button><button onclick="detail()">Salir</button></div>`;
+ const d=new Date(cur?cur.date:Date.now());d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('nd').value=d.toISOString().slice(0,16);
+ if(cur)Object.entries(cur.d).forEach(([k,v])=>{const e=gv(k);if(e){e.value=v;if(e.type==='range'){e.dataset.t=1;e.parentNode.querySelector('b').textContent=v}}});
+ calc();tab('S');gasoInit();
+}
+function tab(s){['S','O','A','P'].forEach(x=>{$('pn_'+x).classList.toggle('on',x===s);$('tb_'+x).classList.toggle('on',x===s)});markTabs()}
+const collect=()=>{const d={};document.querySelectorAll('#main [data-k]').forEach(e=>{if(e.type==='range'&&!e.dataset.t)return;if(e.value.trim())d[e.dataset.k]=e.value.trim()});return d};
+function markTabs(){const d=collect();['S','O','A','P'].forEach(s=>{const f=SEC[s].f(ctype).some(x=>d[x[0]]);$('tb_'+s).textContent={S:'Subjetivo',O:'Objetivo',A:'Análisis',P:'Plan'}[s]+(f?' ●':'')})}
+function calc(){
+ const g=k=>parseFloat(gv(k)?.value),set=(k,v)=>{if(gv(k))gv(k).value=v};
+ set('imc',g('peso')&&g('talla')?(g('peso')/Math.pow(g('talla')/100,2)).toFixed(1):'');
+ set('pam',g('sis')&&g('dia')?((g('sis')+2*g('dia'))/3).toFixed(0):'');
+ if(gv('sdg')){const f=gv('fum').value;if(f){const dd=Math.floor((Date.now()-new Date(f+'T00:00'))/864e5),e=new Date(f+'T00:00');e.setDate(e.getDate()+280);set('sdg',dd>=0?Math.floor(dd/7)+' sem '+dd%7+' d':'FUM futura');set('fpp',e.toLocaleDateString('es-MX',{dateStyle:'long'}))}else{set('sdg','');set('fpp','')}}
+}
+function auto(now_){
+ clearTimeout(tm);const run=()=>{
+  const p=P_(),d=collect();if(!$('nd')||!Object.keys(d).length)return;
+  const dt=$('nd').value?new Date($('nd').value).toISOString():now();
+  if(!cur){cur={id:uid(),type:ctype,date:dt,st:'b',d};p.notes.push(cur);log('Borrador creado: '+TYPES[ctype].n,p.id)}
+  cur.d=d;cur.date=dt;save();$('st').textContent='Borrador guardado '+new Date().toLocaleTimeString('es-MX',{timeStyle:'short'});
+ };if(now_){pend=null;run()}else{pend=run;tm=setTimeout(()=>{pend=null;run()},800)}
+}
+document.getElementById('main').addEventListener('input',e=>{
+ if(!$('nd'))return;
+ const t=e.target;if(t.dataset.min!==undefined){const v=parseFloat(t.value),bad=t.value!==''&&(v<+t.dataset.min||v>+t.dataset.max);t.style.borderColor=bad?'var(--dn)':'';t.dataset.bad=bad?1:''}
+ calc();markTabs();auto();
+});
+function sign(){
+ const d=collect(),m=[];
+ if(!d.motivo)m.push('Falta el motivo de consulta.');if(!d.dx)m.push('Falta el diagnóstico principal.');
+ if(!db.cfg.medico)m.push('Captura tu nombre en Configuración para poder firmar.');
+  if(!window.CIE)m.push('No se cargó el catálogo CIE-10 (falta cie10.js).');else{const c=(d.cie||'').toUpperCase().replace(/\./g,'');if(!window.CIE.some(x=>x[0]===c))m.push('Falta el diagnóstico CIE-10: elígelo de la lista de sugerencias.')}
+ const w=[];document.querySelectorAll('#main [data-min]').forEach(e=>{if(e.value===''||e.type==='range')return;const v=parseFloat(e.value),l=esc(e.parentNode.querySelector('label').textContent);if(v<0)m.push('No se aceptan negativos: '+l);else if(!(v>=+e.dataset.min&&v<=+e.dataset.max))w.push(l+' = '+esc(e.value))});
+ if(+d.sis&&+d.dia&&+d.sis<=+d.dia)m.push('La TA sistólica debe ser mayor que la diastólica.');
+ if(m.length){$('msg').innerHTML=`<div class="alert">${m.join('<br>')}</div>`;return}
+ if(w.length&&okW!==JSON.stringify(d)){okW=JSON.stringify(d);$('msg').innerHTML=`<div class="alert">⚠ Valores fuera del rango plausible: ${w.join(', ')}. Revisa y vuelve a presionar Firmar para confirmar.</div>`;return}
+ auto(1);cur.st='f';cur.signed=now();cur.by=db.cfg.medico+(db.cfg.cedula?' · Céd. '+db.cfg.cedula:'');
+ log('Nota firmada: '+TYPES[cur.type].n+(w.length?' (valores extremos confirmados)':''),P_().id);save();nView(cur.id);
+}
+function noteText(p,n){
+ let t=`${TYPES[n.type].n.toUpperCase()} · ${fmt(n.date)}\nPaciente: ${p.name} (${age(p.dob,n.date)})\n`;
+ ['S','O','A','P'].forEach(s=>{t+=`\n== ${SEC[s].t} ==\n`;SEC[s].f(n.type).forEach(f=>{if(n.d[f[0]])t+=`${f[1]}: ${n.d[f[0]]}\n`})});
+ (n.add||[]).forEach(a=>t+=`\nAddenda ${fmt(a.t)} (${a.by}): ${a.x}`);
+ return n.by?t+`\n\nFirmada: ${n.by} · ${fmt(n.signed)}`:t;
+}
+function copyT(t){const f=()=>{$('cpbox').innerHTML=`<textarea readonly style="min-height:180px">${esc(t)}</textarea>`};try{navigator.clipboard.writeText(t).then(()=>{$('cpbox').innerHTML='<div class="tag">¡Copiado!</div>'},f)}catch(e){f()}}
+function nView(id){
+ const p=P_(),n=p.notes.find(x=>x.id===id);
+ const secs=['S','O','A','P'].map(s=>{const r=SEC[s].f(n.type).filter(f=>n.d[f[0]]).map(f=>`<div class="kv"><b>${f[1]}</b><span>${esc(n.d[f[0]])}</span></div>`).join('');return r?`<div class="card sec" style="border-color:${SEC[s].c}"><h3 style="color:${SEC[s].c};margin-top:0">${SEC[s].t}</h3>${s==='O'?`<div class="grid">${r}</div>`:r}</div>`:''}).join('');
+ $('main').innerHTML=`<div class="card"><div class="row" style="margin:0"><span class="tag">${TYPES[n.type].n}</span><b>${fmt(n.date)}</b></div><h2>${esc(p.name)}</h2><span class="mu">${esc(age(p.dob,n.date))}</span><div class="po"><b>${n.anul?'ANULADA':n.by?'':'BORRADOR'} ${dmode==='acad'?'CASO ACADÉMICO':''}</b><br>${esc(db.cfg.medico||'')}<br>Alergias: ${esc(p.alergias||'sin registro')}</div>
+ ${n.anul?`<div class="alert">Nota ANULADA el ${fmt(n.anul.t)} por ${esc(n.anul.by)}. Motivo: ${esc(n.anul.r)}</div>`:''}${n.by?`<div class="kv" style="margin-top:8px"><b>Firma</b><span>${esc(n.by)} · ${fmt(n.signed)}</span></div>`:''}
+ <div class="row" style="margin-top:10px"><button onclick="detail()">← Volver</button><button class="p" onclick="window.print()">Descargar PDF</button><button onclick="copyT(noteText(P_(),P_().notes.find(x=>x.id==='${id}')))">Copiar como texto</button>${n.anul?'':conf===id?`<input id="rz" placeholder="Motivo de anulación" style="width:220px"><button class="d" onclick="anular('${id}')">Confirmar anulación</button><button onclick="conf=null;nView('${id}')">No</button>`:`<button class="d" onclick="conf='${id}';nView('${id}')">Anular nota</button>`}</div><div id="cpbox"></div></div>${secs}
+ <div class="card"><b>Addendas</b>${(n.add||[]).map(a=>`<div class="kv"><b>${fmt(a.t)} · ${esc(a.by)}</b><span>${esc(a.x)}</span></div>`).join('')||'<p class="mu">Sin addendas. La nota firmada no se modifica; las correcciones se agregan aquí.</p>'}${n.anul?'':`<textarea id="ax" placeholder="Corrección o información adicional…"></textarea><div class="row" style="margin-top:8px"><button onclick="addA('${id}')">Agregar addenda</button></div>`}</div>`;
+}
+function addA(id){const x=$('ax').value.trim();if(!x)return;const p=P_(),n=p.notes.find(q=>q.id===id);(n.add=n.add||[]).push({t:now(),by:db.cfg.medico||'sin nombre',x});log('Addenda',p.id);save();nView(id)}
+function anular(id){const r=$('rz').value.trim();if(!r){$('rz').style.borderColor='var(--dn)';return}const p=P_(),n=p.notes.find(q=>q.id===id);n.anul={t:now(),by:db.cfg.medico||'sin nombre',r};log('Nota anulada',p.id);conf=null;save();nView(id)}
+
+// ---- Recetas ----
+const recetas=p=>(p.recetas||[]).length?`<div class="card"><h2>Recetas</h2>${[...p.recetas].reverse().map(r=>`<div class="pt" style="color:inherit" onclick="rView('${r.id}')">${r.anul?'ANULADA · ':''}${fmt(r.t)} · ${r.items.map(i=>esc(i.gen)).join(', ')}</div>`).join('')}</div>`:'';
+function rForm(){
+ ok2=false;$('main').innerHTML=`<div class="card"><h2>Nueva receta</h2><span class="mu">${esc(P_().name)}</span><div id="rows" style="margin-top:10px"></div><button onclick="addRow()">+ Medicamento</button>
+ <div class="full" style="margin-top:10px"><label>Indicaciones generales</label><textarea id="rind"></textarea></div><div id="msg"></div><div class="row"><button class="p" onclick="rSave()">Guardar receta</button><button onclick="detail()">Cancelar</button></div></div>`;addRow();
+}
+function addRow(){const d=document.createElement('div');d.className='grid';d.innerHTML=['Medicamento (genérico)','Dosis','Vía','Frecuencia','Duración','Cantidad'].map((l,i)=>`<div><label>${l}</label><input data-r="${['gen','dosis','via','frec','dur','cant'][i]}"></div>`).join('');$('rows').appendChild(d)}
+var okW,GRUPOS=[/penicil|cilina\b|\bcef|cefalosporin|penem\b|betalactam/,/\bsulfas?\b|sulfonamid|sulfametox|sulfadiaz|sulfasalaz|bactrim|cotrimox/,/\baines?\b|\baas\b|antiinflamatori|aspirin|acetilsalic|profen|naproxen|diclofenac|ketorolac|indometacin|oxicam|metamizol|dipirona|coxib|nimesulid|sulindac|clonixin/];
+function nz(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function alsDe(t){return nz(t).replace(/beta-/g,'beta').split(/[\n,;\/+]| y /).map(x=>x.split(/[·|:(]|\s[-–—]\s/)[0].replace(/^(alergi[ac]o? )?(a |al )/,'').trim()).filter(x=>x.length>2&&!/^(negad|ningun|niega|sin |no |desconocid|leve\b|moderad|grave\b|rash\b|urticaria|anafilax|prurito|edema\b|nausea|vomito)/.test(x))}
+function choca(a,g){return GRUPOS.some(r=>r.test(a)&&r.test(g))||(!/^sulfas?$/.test(a)&&(g.includes(a.replace(/s$/,''))||(g.length>3&&a.includes(g))))}
+function rSave(){
+ const p=P_(),items=[...document.querySelectorAll('#rows .grid')].map(g=>{const o={};g.querySelectorAll('[data-r]').forEach(e=>o[e.dataset.r]=e.value.trim());return o}).filter(i=>i.gen);
+ if(!items.length){$('msg').innerHTML='<div class="alert">Agrega al menos un medicamento.</div>';return}
+ if(!db.cfg.medico){$('msg').innerHTML='<div class="alert">Captura tu nombre en Configuración.</div>';return}
+ if(items.some(i=>!i.dosis||!i.via||!i.frec)){$('msg').innerHTML='<div class="alert">Cada medicamento necesita dosis, vía y frecuencia.</div>';return}
+ if(!db.cfg.domicilio){$('msg').innerHTML='<div class="alert">Captura el domicilio del consultorio en Configuración.</div>';return}
+ const als=alsDe(p.alergias||''),sig=JSON.stringify([als,items.map(i=>i.gen)]);
+ const hit=items.filter(i=>als.some(a=>choca(a,nz(i.gen))));
+ if(hit.length&&ok2!==sig){ok2=sig;$('msg').innerHTML=`<div class="alert">⚠ Posible alergia o reactividad cruzada: ${hit.map(h=>esc(h.gen)).join(', ')}. Revisa y vuelve a presionar Guardar para confirmar.</div>`;return}
+ (p.recetas=p.recetas||[]).push({id:uid(),t:now(),items,ind:$('rind').value.trim(),by:db.cfg.medico+(db.cfg.cedula?' · Céd. '+db.cfg.cedula:'')});log('Receta emitida',p.id);save();detail();
+}
+function rView(id){
+ const p=P_(),r=p.recetas.find(x=>x.id===id),t=`${r.anul?'*** RECETA ANULADA · '+r.anul.r+' · '+fmt(r.anul.t)+' ***\n':''}RECETA · ${fmt(r.t)}\nPaciente: ${p.name} (${age(p.dob)})\n\n`+r.items.map((i,n)=>`${n+1}. ${i.gen} ${i.dosis} · vía ${i.via} · ${i.frec} · ${i.dur} · cant. ${i.cant}`).join('\n')+(r.ind?`\n\nIndicaciones: ${r.ind}`:'')+`\n\n${r.by}${db.cfg.consultorio?' · '+db.cfg.consultorio:''}${db.cfg.domicilio?'\nDomicilio: '+db.cfg.domicilio:''}\n\nFirma: ______________________`;
+ $('main').innerHTML=`<div class="card"><h2>Receta</h2><div class="kv"><span>${esc(t)}</span></div><div class="row"><button onclick="detail()">← Volver</button><button class="p" onclick="window.print()">Descargar PDF</button><button onclick="copyT(${esc(JSON.stringify(t)).replace(/'/g,'&#39;')})">Copiar</button></div><div id="cpbox"></div></div>`;
+}
+
+// ---- Calculadoras ----
+const CALC=[
+{n:'Superficie corporal (Mosteller)',f:[['p','Peso (kg)'],['t','Talla (cm)']],r:v=>{const x=Math.sqrt(v.p*v.t/3600);return isFinite(x)?x.toFixed(2)+' m²':null},w:'Estimación; en oncología y pediatría verifica el método que exige tu protocolo.'},
+{n:'Presión arterial media',f:[['s','Sistólica'],['d','Diastólica']],r:v=>isFinite(v.s+v.d)?((v.s+2*v.d)/3).toFixed(0)+' mmHg':null,w:'PAM = (PAS + 2×PAD) / 3.'},
+{n:'Depuración de creatinina (Cockcroft-Gault)',f:[['e','Edad (años)'],['p','Peso (kg)'],['c','Creatinina (mg/dL)'],['x','Sexo (1 = mujer, 0 = hombre)']],r:v=>{const x=(140-v.e)*v.p/(72*v.c)*(v.x===1?.85:1);return v.e>=18&&(v.x===0||v.x===1)&&isFinite(x)&&v.c>0?x.toFixed(0)+' mL/min':null},w:'Solo adultos. Menos fiable en obesidad, edad extrema o función renal inestable; en esos casos usa peso ajustado o TFG estimada.'},
+{n:'Escala de Glasgow',f:[['o','Apertura ocular (1-4)'],['v','Respuesta verbal (1-5)'],['m','Respuesta motora (1-6)']],r:v=>v.o>=1&&v.o<=4&&v.v>=1&&v.v<=5&&v.m>=1&&v.m<=6?(v.o+v.v+v.m)+' / 15':null,w:'Registrar cada componente (O/V/M) además del total.'},
+{n:'qSOFA',f:[['f','FR ≥ 22 (1 = sí, 0 = no)'],['m','Alteración del estado mental (1/0)'],['s','TAS ≤ 100 mmHg (1/0)']],r:v=>[v.f,v.m,v.s].every(x=>x===0||x===1)?(v.f+v.m+v.s)+' / 3'+((v.f+v.m+v.s)>=2?' · puntaje ≥ 2: mayor riesgo, valorar de inmediato':''):null,w:'Herramienta de tamizaje en sospecha de infección; no establece ni descarta sepsis.'},
+{n:'Dosis pediátrica por peso',f:[['p','Peso (kg)'],['d','Dosis (mg/kg/día)'],['n','Tomas al día'],['c','Concentración (mg/mL)'],['m','Dosis máxima (mg/día)']],r:v=>{if(!(v.p>0&&v.d>0&&v.n>0&&v.c>0))return null;const t=v.d*v.p,mg=(v.m>0?Math.min(t,v.m):t)/v.n;return `${mg.toFixed(1)} mg por toma = ${(mg/v.c).toFixed(1)} mL por toma`+(v.m>0?(t>v.m?` · LIMITADA al máximo de ${v.m} mg/día (por peso serían ${t.toFixed(0)})`:' · dentro del máximo'):' · SIN dosis máxima: captúrala antes de prescribir')},w:'Toma la dosis máxima de una fuente oficial y revisa también el máximo por toma.'}
+];
+function cc(i){const v={};document.querySelectorAll(`[data-c="${i}"]`).forEach(e=>v[e.dataset.k2]=e.type==='date'?(e.value?new Date(e.value+'T00:00').getTime():NaN):parseFloat(e.value));let r=null;try{r=[...document.querySelectorAll(`[data-c="${i}"]`)].some(e=>e.type!=='date'&&parseFloat(e.value)<0)?'No se aceptan valores negativos':CALC[i].r(v)}catch(e){}$('cr'+i).querySelectorAll('small').forEach(s=>s.remove());$('cr'+i).querySelector('span').textContent=r||'Completa datos válidos'}
+
+async function boot(){
+ try{if(!window.indexedDB||!(window.crypto&&crypto.subtle))throw new Error('Este navegador no admite IndexedDB y cifrado Web Crypto (se requiere HTTPS o archivo local).');idb=await idbOpen();lockUI(await idbGet('meta')?'unlock':'setup')}
+ catch(e){$('lock').style.display='flex';$('lock').innerHTML='<div class="card"><h2>No se puede iniciar</h2><p>'+esc(e.message)+'</p></div>'}
+}
+// ---- Configuración, respaldo cifrado y seguridad ----
+function cfgView(){
+ sel=null;renderSide();ok2=false;const c=db.cfg;
+ $('main').innerHTML=`<div class="card"><h2>Configuración del médico</h2><div class="grid"><div><label>Nombre (con título)</label><input id="c_m" value="${esc(c.medico||'')}"></div><div><label>Cédula profesional</label><input id="c_c" value="${esc(c.cedula||'')}"></div><div><label>Consultorio / unidad</label><input id="c_o" value="${esc(c.consultorio||'')}"></div></div><div class="row"><button class="p" onclick="cfgSave()">Guardar</button><span id="cm" class="mu"></span></div></div>
+ <div class="card"><h2>Respaldo cifrado</h2><p class="mu">Incluye pacientes reales y casos académicos, cifrados con tu contraseña. Para llevarlos a otro dispositivo, copia el texto, restáuralo allí y escribe la contraseña con la que se creó.</p><div class="row"><button class="p" onclick="bkOut()">Generar respaldo cifrado</button></div><textarea id="bk" style="min-height:130px" placeholder="Aquí aparece el respaldo, o pega uno para restaurar"></textarea><div class="grid" style="margin-top:8px"><div><label>Contraseña del respaldo</label><input id="bkp" type="password" autocomplete="off"></div></div><div class="row"><button onclick="bkIn()">Restaurar respaldo (reemplaza todo)</button><span id="bm" class="mu"></span></div></div>
+ <div class="card"><h2>Seguridad</h2><div class="grid"><div><label>Nueva contraseña (mínimo 8)</label><input id="np" type="password" autocomplete="new-password"></div><div><label>Confirmar</label><input id="np2" type="password" autocomplete="new-password"></div></div><div class="row"><button onclick="chPass()">Cambiar contraseña</button><button onclick="lockNow()">🔒 Bloquear ahora</button><span id="pm" class="mu"></span></div><p class="mu">Los datos se cifran con AES-256-GCM (clave derivada con PBKDF2) y se guardan en IndexedDB de este dispositivo. La aplicación se bloquea sola tras 10 minutos sin actividad.</p></div>
+ <div class="alert">El cifrado protege los datos guardados en este dispositivo, pero no sustituye una evaluación de seguridad, legal y clínica. Antes de usarla con pacientes reales verifica la NOM-004-SSA3-2012, la NOM-024-SSA3-2012 y la normativa de protección de datos personales. Cada dispositivo tiene su propia base: no se sincronizan.</div>`;
+}
+function cfgSave(){Object.assign(db.cfg,{medico:$('c_m').value.trim(),cedula:$('c_c').value.trim(),consultorio:$('c_o').value.trim()});save();$('cm').textContent='Guardado'}
+async function bkOut(){try{await flush();const r=await enc({real:dbs.real,acad:dbs.acad});$('bk').value=JSON.stringify({app:'medinota',v:2,salt:b64(SALT),iv:b64(r.iv),ct:b64(r.ct)});$('bm').textContent='Respaldo generado. Cópialo y guárdalo en un lugar seguro.'}catch(e){$('bm').textContent='Error: '+e.message}}
+async function bkIn(){
+ try{
+  const o=JSON.parse($('bk').value);if(o.app!=='medinota'||o.v!==2)throw new Error('Formato de respaldo no reconocido.');
+  let d;try{d=await dec({iv:unb64(o.iv),ct:unb64(o.ct)},await derive($('bkp').value,unb64(o.salt)))}catch(e){throw new Error('Contraseña incorrecta o respaldo dañado.')}
+  if(!d||!validData(d.real)||!validData(d.acad))throw new Error('El respaldo no tiene una estructura válida.');
+  if(!ok2){ok2=true;$('bm').textContent=`Se reemplazarán todos los datos por ${d.real.patients.length} paciente(s) real(es) y ${d.acad.patients.length} caso(s) académico(s). Presiona de nuevo para confirmar.`;return}
+  dbs={real:norm(d.real),acad:norm(d.acad)};dbs.acad.cfg=dbs.real.cfg;db=dbs[dmode];dirty=true;await flush();sel=null;renderSide();home();
+ }catch(e){ok2=false;$('bm').textContent=e.message}
+}
+async function chPass(){
+ try{const a=$('np').value;if(a.length<8)return void($('pm').textContent='Mínimo 8 caracteres.');if(a!==$('np2').value)return void($('pm').textContent='Las contraseñas no coinciden.');
+  const ns=crypto.getRandomValues(new Uint8Array(16)),nk=await derive(a,ns);
+  await flush();await idbPutMany([['meta',{salt:ns,check:await enc({ok:1},nk)}],['data:real',await enc(dbs.real,nk)],['data:acad',await enc(dbs.acad,nk)]]);
+  KEY=nk;SALT=ns;$('pm').textContent='Contraseña actualizada.';
+ }catch(e){$('pm').textContent='Error: '+e.message}
+}
+
+/* ===== Motor de gasometría ===== */
+const num=id=>{const x=parseFloat(($(id).value||"").replace(",","."));return isFinite(x)?x:null};
+const r1=(n,d=1)=>(+n.toFixed(d)).toString();
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ============ Datos de referencia ============ */
+const REF={
+  art:{ph:[7.35,7.45],pco2:[35,45],po2:[75,100],hco3:[22,26],lac:[0.5,1.6]},
+  ven:{ph:[7.32,7.43],pco2:[30,50],po2:[20,49],hco3:[22,26],eb:[-2,3],sat:[60,80],tco2:[22,29],lac:[0.5,2.2]}
+};
+const KEYS={art:["ph","pco2","po2","hco3","lac"],ven:["ph","pco2","po2","hco3","eb","sat","tco2","lac"]};
+const EXTRA=["na","cl","alb","glu"];
+const IDS=[...new Set([...KEYS.art,...KEYS.ven,"fio2",...EXTRA])];
+const UN={ph:"",pco2:"mmHg",po2:"mmHg",hco3:"mmol/L",lac:"mmol/L",eb:"mmol/L",sat:"%",tco2:"mmol/L"};
+const NM={racid:"acidosis respiratoria",ralk:"alcalosis respiratoria",macid:"acidosis metabólica",malk:"alcalosis metabólica"};
+const LB=(k,m=M)=>({ph:"pH",pco2:m==="art"?"PaCO₂":"PvCO₂",po2:m==="art"?"PaO₂":"PvO₂",hco3:"HCO₃⁻",lac:m==="art"?"Lactato arterial":"Lactato venoso",eb:"Exceso de base",sat:"SatO₂ venosa",tco2:"TCO₂"})[k];
+let M="art",last=null;
+const fmtRef=k=>{const[a,b]=REF[M][k];return k==="ph"?`${a.toFixed(3)} a ${b.toFixed(3)}`:`${a} a ${b}`};
+const flag=(k,v)=>v<REF[M][k][0]?-1:v>REF[M][k][1]?1:0;
+
+/* ============ Tratamiento por valor alterado (la fuente va entre corchetes al final) ============ */
+const TX={
+ph:{
+ lo:["Trata la causa: el pH es un marcador, no el blanco terapéutico.","Bicarbonato solo en acidemia grave (pH ≤7.20) con lesión renal aguda AKIN 2–3; en la acidosis láctica por choque no mejora desenlaces [SSC 2021]","En cetoacidosis diabética se considera solo con pH <7.0 [ADA/EASD 2024]","Si el origen es respiratorio, el tratamiento es ventilatorio (ver PCO₂)."],
+ hi:["Trata la causa; un pH >7.60 es grave (hipocalcemia iónica con tetania, convulsiones y arritmias) [Manual MSD]","Corrige volumen, K⁺ y Cl⁻ si es metabólica (ver HCO₃⁻ alto).","Si es respiratoria: controla dolor, ansiedad e hipoxemia; en ventilación mecánica, ajusta el volumen minuto."]},
+pco2:{
+ hi:["Oxígeno controlado: saturación objetivo 88–92 % si hay riesgo de hipercapnia, y evitar la hiperoxia [BTS 2017]","Exacerbación de EPOC: broncodilatadores de acción corta, corticoide sistémico y antibiótico si el esputo es purulento [GOLD]","Ventilación no invasiva si el pH <7.35 y la PaCO₂ >45 mmHg persisten tras 1 h de tratamiento médico óptimo [NICE NG115]","Considerar intubación si el pH <7.25 no mejora, si cae el nivel de conciencia o si falla la VNI [NICE NG115]","Opioides: naloxona; sedantes: soporte ventilatorio hasta que cedan.","No normalices de golpe una hipercapnia crónica: riesgo de alcalosis posthipercápnica."],
+ lo:["Descarta primero una causa orgánica: hipoxemia, TEP, sepsis, intoxicación por salicilatos [BTS 2017]","Hipoxemia: oxígeno hasta saturación 94–98 % [BTS 2017]","Ansiedad o dolor: tranquilizar, guiar la respiración y analgesia; la hiperventilación por pánico puro rara vez requiere oxígeno [BTS 2017]","Intoxicación grave por salicilatos: alcalinizar con bicarbonato y valorar hemodiálisis.","En ventilación mecánica: reducir el volumen minuto."]},
+hco3:{
+ ag:["Cetoacidosis diabética: líquidos IV, insulina IV y potasio; si el K⁺ <3.5 mmol/L, reponer potasio y posponer la insulina; bicarbonato no es de rutina y solo con pH <7.0 [ADA/EASD 2024]","Se resuelve con pH venoso ≥7.30 o HCO₃⁻ ≥18 mmol/L y β-hidroxibutirato <0.6 mmol/L [ADA/EASD 2024]","Acidosis láctica por choque: cristaloide balanceado (≥30 mL/kg en 3 h si hay hipoperfusión), norepinefrina de primera línea y control del foco [SSC 2021]","Bicarbonato si pH ≤7.20 con lesión renal aguda AKIN 2–3 [SSC 2021]","Metanol o etilenglicol: fomepizol y hemodiálisis. Uremia: diálisis si es grave o refractaria."],
+ nag:["Diarrea: reponer líquidos y electrolitos (suero oral o IV), con bicarbonato o citrato si la acidosis es importante.","Acidosis tubular renal: álcali oral (bicarbonato o citrato) y corregir el K⁺.","Exceso de solución salina: cambiar a cristaloide balanceado [SSC 2021]"],
+ hi:["Cloro-sensible (Cl⁻ urinario <20 mEq/L; vómito, aspiración gástrica, diuréticos): solución salina 0.9 % IV, reponer K⁺ y ajustar el diurético [Manual MSD]","Cloro-resistente (Cl⁻ urinario >20 mEq/L): tratar el exceso de mineralocorticoides (ahorradores de potasio) y corregir K⁺ y Mg²⁺ [Manual MSD]","Acetazolamida 250–375 mg VO o IV una o dos veces al día si hay sobrecarga de volumen o alcalosis posthipercápnica; vigila K⁺ y fosfato [Manual MSD]","pH >7.60: hemofiltración o hemodiálisis; ácido clorhídrico IV por vía central si hay falla renal y no se puede dializar [Manual MSD]"]},
+po2a:{
+ lo:["Oxígeno con saturación objetivo 94–98 % (88–92 % si hay riesgo de hipercapnia) [BTS 2017]","Si no mejora: oxigenoterapia de alto flujo o ventilación no invasiva; intubar si falla.","SDRA: volumen corriente 6 mL/kg de peso ideal y presión meseta ≤30 cmH₂O [SSC 2021]","Trata la causa: antibiótico en neumonía, anticoagulación en TEP, diurético en edema pulmonar cardiogénico."],
+ hi:["Reduce la FiO₂ hasta la saturación objetivo: el oxígeno liberal aumentó la mortalidad hospitalaria en adultos agudamente enfermos (RR 1.21) [IOTA, Lancet 2018]","Suspende el oxígeno si mantiene la saturación objetivo respirando aire [BTS 2017]"]},
+po2v:{
+ lo:["No refleja la oxigenación pulmonar: evalúa el aporte de O₂ (gasto cardíaco, hemoglobina y oxigenación arterial).","Anemia: transfusión restrictiva, umbral Hb <7 g/dL salvo contexto particular [SSC 2021]","Gasto cardíaco bajo o choque: restablecer la perfusión según la causa."],
+ hi:["Descarta una muestra contaminada con sangre arterial: repite la toma.","Si es real, busca menor extracción de O₂: sepsis, intoxicación por cianuro (hidroxocobalamina) o hipotermia.","Reduce la FiO₂ si hay hiperoxia [BTS 2017]"]},
+lac:{
+ hi:["Busca y trata la causa: choque (séptico, hipovolémico, cardiogénico), hipoxia tisular, isquemia mesentérica, convulsiones, fármacos (metformina, adrenalina).","Sepsis con hipoperfusión: ≥30 mL/kg de cristaloide en las primeras 3 h (recomendación débil), mejor balanceado que solución salina [SSC 2021]","Norepinefrina como vasopresor de primera línea; si no alcanza la meta, agregar vasopresina en vez de escalar la dosis [SSC 2021]","Control del foco infeccioso y antibióticos sin demora [SSC 2021]","Guiar la reanimación para que el lactato baje, junto con el tiempo de llenado capilar [SSC 2021]","Repite el lactato para ver la tendencia: puede no llegar a normalizarse [SSC 2021]"],
+ lo:["Sin relevancia clínica habitual."]},
+sat:{
+ lo:["Extracción de O₂ aumentada: corrige la anemia (transfusión restrictiva, Hb <7 g/dL) [SSC 2021]","Mejora el gasto cardíaco y trata la hipoxemia, la fiebre o las convulsiones."],
+ hi:["Descarta una muestra arterializada o contaminada: repite la toma.","Si es real: sepsis temprana, intoxicación por cianuro (hidroxocobalamina) o hipotermia; trata la causa."]}
+};
+
+/* ============ Interpretación ácido-base ============ */
+function interpret(V,R){
+  const {ph,pco2:pc,hco3:hc}=V,steps=[],D=new Set(),qual={};
+  let adequate=false,agc=null,macidType=null;
+  const agKnown=V.na!==undefined&&V.cl!==undefined;
+  const mid=(R.ph[0]+R.ph[1])/2,acid=ph<R.ph[0],alk=ph>R.ph[1];
+  const cHi=pc>R.pco2[1],cLo=pc<R.pco2[0],hLo=hc<R.hco3[0],hHi=hc>R.hco3[1];
+  const P=cHi&&hLo?"mixacid":cLo&&hHi?"mixalk"
+    :acid?(cHi?"racid":hLo?"macid":"none")
+    :alk?(hHi?"malk":cLo?"ralk":"none")
+    :!(cHi||cLo||hLo||hHi)?"normal"
+    :cHi&&hHi?(ph<=mid?"racid":"malk")
+    :cLo&&hLo?(ph>=mid?"ralk":"macid")
+    :"isol";
+
+  // Respuesta respiratoria esperada ante un trastorno metabólico
+  const resp=(e,f)=>{
+    const t=`<b>Compensación respiratoria</b> (${f}): PCO₂ esperada <b>${r1(e)}</b> ± 2, es decir ${r1(e-2)} a ${r1(e+2)}. `;
+    if(pc>e+2){D.add("racid");return t+`La medida (${pc}) es mayor: hay <b>acidosis respiratoria agregada</b>.`}
+    if(pc<e-2){D.add("ralk");return t+`La medida (${pc}) es menor: hay <b>alcalosis respiratoria agregada</b>.`}
+    adequate=true;return t+`La medida (${pc}) cae en el rango: compensación adecuada.`;
+  };
+  // Respuesta renal esperada ante un trastorno respiratorio (a = aguda, k = crónica)
+  const renal=(code,a,k,rule)=>{
+    const t=`<b>Compensación renal</b> (${rule}): HCO₃⁻ esperado ≈ <b>${r1(a)}</b> si es aguda y ≈ <b>${r1(k)}</b> si es crónica. Medido: ${hc}. `;
+    if(hc<Math.min(a,k)-2){D.add("macid");return t+"Está por debajo de lo esperado: hay <b>acidosis metabólica agregada</b>."}
+    if(hc>Math.max(a,k)+2){D.add("malk");return t+"Está por encima de lo esperado: hay <b>alcalosis metabólica agregada</b>."}
+    adequate=true;qual[code]=Math.abs(hc-a)<=2?"aguda":Math.abs(hc-k)<=2?"crónica":"subaguda";
+    return t+`Compatible con una forma <b>${qual[code]}</b>.`;
+  };
+
+  if(P==="macid"){D.add("macid");steps.push(resp(1.5*hc+8,"Winter: 1.5 × HCO₃⁻ + 8"))}
+  else if(P==="malk"){D.add("malk");steps.push(resp(40+0.7*(hc-24),"40 + 0.7 × (HCO₃⁻ − 24)"))}
+  else if(P==="racid"){D.add("racid");steps.push(renal("racid",24+0.1*(pc-40),24+0.35*(pc-40),"sube 1 en la aguda y 3.5 en la crónica por cada 10 mmHg de PCO₂"))}
+  else if(P==="ralk"){D.add("ralk");steps.push(renal("ralk",24-0.2*(40-pc),24-0.4*(40-pc),"baja 2 en la aguda y 4 en la crónica por cada 10 mmHg de PCO₂"))}
+  else if(P==="mixacid"){D.add("racid").add("macid");steps.push("PCO₂ alta y HCO₃⁻ bajo: ambos empujan hacia el lado ácido, no se compensan, se suman.")}
+  else if(P==="mixalk"){D.add("ralk").add("malk");steps.push("PCO₂ baja y HCO₃⁻ alto: ambos empujan hacia el lado alcalino, no se compensan, se suman.")}
+
+  // Anión gap y delta-delta
+  if(agKnown){
+    const ag=V.na-(V.cl+hc);agc=V.alb!==undefined?ag+2.5*(4-V.alb):ag;
+    let t=`<b>Anión gap</b> = ${V.na} − (${V.cl} + ${hc}) = ${r1(ag)}`+(V.alb!==undefined?`; corregido por albúmina = <b>${r1(agc)}</b>`:"")+". Normal: 8 a 12. ";
+    if(agc>12){
+      if(!D.has("macid")){D.add("macid");t+="El AG elevado delata una <b>acidosis metabólica oculta</b>. "}
+      const dA=agc-12,dH=24-hc;
+      if(dH<=0){D.add("malk");macidType="ag";t+=`<b>Delta-delta:</b> el HCO₃⁻ (${hc}) no bajó pese al AG elevado: hay <b>alcalosis metabólica concomitante</b>.`}
+      else{
+        const q=dA/dH;t+=`<b>Delta-delta</b> = ${r1(dA)} / ${r1(dH)} = <b>${r1(q,2)}</b>. `;
+        if(q<0.4){macidType="mixta";t+="Menor de 0.4: predomina la acidosis hiperclorémica con un componente de AG elevado."}
+        else if(q<0.8){macidType="mixta";t+="Entre 0.4 y 0.8: acidosis mixta, AG elevado más hiperclorémica."}
+        else if(q<=2){macidType="ag";t+="Entre 0.8 y 2: acidosis metabólica de AG elevado pura."}
+        else{macidType="ag";D.add("malk");t+="Mayor de 2: AG elevado más <b>alcalosis metabólica concomitante</b>."}
+      }
+    }else if(D.has("macid")){macidType="hiper";t+="AG normal: acidosis <b>hiperclorémica</b>."}
+    else t+=agc<6?"AG bajo: sugiere hipoalbuminemia no corregida, mieloma o intoxicación por litio.":"Dentro de lo normal.";
+    steps.push(t);
+  }else if(D.has("macid"))steps.push("Agrega Na⁺ y Cl⁻ para calcular el <b>anión gap</b>, que orienta la causa de la acidosis.");
+
+  // Tipo de trastorno
+  const lab=k=>NM[k]+(k==="macid"&&agKnown&&macidType?{hiper:" con AG normal (hiperclorémica)",mixta:" con AG elevado e hiperclorémica",ag:" con AG elevado"}[macidType]:"")+(qual[k]?" "+qual[k]:"");
+  const arr=[...D];let title,tone,sub;
+  if(P==="none"){title="Hallazgo no concluyente";tone="mix";sub="pH alterado con PCO₂ y HCO₃⁻ en rango: revisa la captura o el tipo de muestra."}
+  else if(P==="isol"&&!arr.length){title="pH normal con valores fuera de rango";tone="mix";sub="Sin un trastorno ácido-base claro; revisa el tratamiento de cada valor alterado."}
+  else if(!arr.length){title="Equilibrio ácido-base normal";tone="ok";sub="Sin evidencia de trastorno con los datos capturados."}
+  else if(arr.length===1){title=cap(lab(arr[0]))+(adequate?", compensación adecuada":"");tone=arr[0].endsWith("acid")?"acid":"alk";sub="Trastorno simple."}
+  else{title="Trastorno mixto: "+arr.map(lab).join(" + ");tone="mix";sub="Hay más de un proceso: la compensación esperada no explica los valores."}
+  if(M==="ven")sub+=" Muestra venosa: la compensación y el AG son aproximados y no se evalúa la oxigenación pulmonar.";
+  return {P,D,steps,agKnown,agc,macidType,qual,title,tone,sub};
+}
+
+function oxygenation(V,age){
+  const fi=V.fio2?V.fio2/100:0.21,PA=fi*713-V.pco2/0.8,aa=PA-V.po2,ex=age!==null?age/4+4:15,pf=V.po2/fi;
+  const sdra=pf>=400?"normal.":pf>=300?"alteración leve del intercambio.":pf>=200?"rango compatible con SDRA leve si hay criterios clínicos y radiológicos.":pf>=100?"rango compatible con SDRA moderado.":"rango compatible con SDRA grave.";
+  const html=`<h3>Oxigenación</h3><ol><li>PAO₂ = ${r1(fi,2)} × 713 − ${V.pco2} / 0.8 = <b>${r1(PA)}</b> mmHg. Gradiente A-a = ${r1(PA)} − ${V.po2} = <b>${r1(aa)}</b> mmHg (esperado ≈ ${r1(ex)}${age!==null?", edad / 4 + 4":""}).${fi>0.21?" Con FiO₂ mayor de 21 % el esperado sube; interprétalo con cautela.":""}</li><li>PaO₂/FiO₂ = <b>${r1(pf,0)}</b>: ${sdra}</li>${V.po2<60?`<li>Insuficiencia respiratoria ${V.pco2>50?"tipo 2 (hipercápnica)":"tipo 1 (hipoxémica)"}.</li>`:""}</ol>`;
+  return {html,aa,aaHi:aa>ex};
+}
+
+/* Diagnóstico probable de cada componente */
+function probables(r,V,ox){
+  const lacHi=V.lac!==undefined&&V.lac>REF[M].lac[1],t={};
+  if(r.D.has("macid")){
+    if(!r.agKnown)t.macid="captura Na⁺ y Cl⁻ para separar AG elevado (cetoacidosis, láctica, uremia, tóxicos) de AG normal (diarrea, acidosis tubular renal, solución salina).";
+    else if(r.macidType==="hiper")t.macid="diarrea, acidosis tubular renal o exceso de solución salina; el anión gap urinario ayuda a distinguirlas.";
+    else{
+      const a=[];if(lacHi)a.push("acidosis láctica (hipoperfusión, sepsis)");if(V.glu>=200)a.push("cetoacidosis diabética (glucosa ≥200 mg/dL; confirma con β-hidroxibutirato)");
+      t.macid=(a.length?a.join(" o "):"cetoacidosis alcohólica o de ayuno, uremia o intoxicación (metanol, etilenglicol, salicilatos, metformina)")+" con AG elevado"+(r.macidType==="mixta"?", más un componente hiperclorémico (diarrea, acidosis tubular renal o solución salina)":"")+".";
+    }
+  }
+  if(r.D.has("racid"))t.racid="hipoventilación: exacerbación de EPOC o asma grave, depresión del SNC (opioides, sedantes), falla neuromuscular u obesidad-hipoventilación."+(ox?(ox.aaHi?" El gradiente A-a aumentado apunta a enfermedad pulmonar.":" El gradiente A-a normal apunta a hipoventilación pura (central, neuromuscular u obesidad) más que a enfermedad del parénquima."):"");
+  if(r.D.has("ralk"))t.ralk="hiperventilación: ansiedad o dolor, hipoxemia (neumonía, TEP), sepsis temprana, salicilatos, embarazo o altitud.";
+  if(r.D.has("malk"))t.malk="vómito o aspiración gástrica y diuréticos (cloro-sensible, Cl⁻ urinario <20), o exceso de mineralocorticoides e hipopotasemia grave (cloro-resistente, Cl⁻ urinario >20).";
+  return Object.entries(t);
+}
+
+/* ============ Presentación ============ */
+const src=s=>s.replace(/\[([^\]]+)\]$/," <small>($1)</small>");
+
+function dxBlock(r,V,ox){
+  const R=REF[M],{ph,pco2:pc,hco3:hc}=V;
+  const est=ph<R.ph[0]?(ph<7.2?"Acidemia grave":"Acidemia"):ph>R.ph[1]?(ph>7.6?"Alcalemia grave":"Alcalemia"):"pH normal";
+  const prob=probables(r,V,ox).map(([c,s])=>`<li><b>${cap(NM[c])}:</b> ${s}</li>`).join("");
+  const phc=6.1+Math.log10(hc/(0.03*pc));
+  const warn=Math.abs(phc-ph)>0.06?`<div class="warn">Los tres valores no concuerdan entre sí: con esa PCO₂ y ese HCO₃⁻ el pH calculado sería <b>${r1(phc,2)}</b>. Revisa la captura o si las muestras son del mismo momento.</div>`:"";
+  return `<div class="dx" style="--t:var(--${r.tone})"><small>${est} (pH ${ph})</small><h2>${r.title}</h2><p>${r.sub}</p>${prob?`<h4>Diagnóstico probable</h4><ul>${prob}</ul>`:""}</div>${warn}`;
+}
+
+function tableBlock(shown,out,V){
+  const rows=shown.map(k=>{const f=flag(k,V[k]);return `<tr><td>${LB(k)}</td><td>${V[k]} ${UN[k]}</td><td>${fmtRef(k)} ${UN[k]}</td><td class="${f>0?"hi":f<0?"lo":"no"}">${f>0?"Alto":f<0?"Bajo":"En rango"}</td></tr>`}).join("");
+  const names=out.map(k=>LB(k)+(flag(k,V[k])>0?" alto":" bajo")).join(", ");
+  return `<h3 style="margin-top:0">Valores capturados</h3><div class="tw"><table class="rt"><thead><tr><th>Parámetro</th><th>Resultado</th><th>Referencia</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table></div><p style="margin:8px 0 0"><b>${out.length?`Fuera de rango (${out.length}): ${names}.`:"Todos los valores capturados están en rango."}</b></p>`;
+}
+
+function treatBlock(out,V,r,ox){
+  if(!out.length)return"";
+  const P=r&&r.P;
+  const cards=out.map(k=>{
+    const d=flag(k,V[k]),dir=d>0?"hi":"lo",bajo=d<0;
+    const key=k==="eb"||k==="tco2"?"hco3":k==="po2"?"po2"+(M==="art"?"a":"v"):k;
+    const lead=[];
+    if(key!==k)lead.push(`${LB(k)} ${bajo?"bajo":"alto"} equivale a HCO₃⁻ ${bajo?"bajo":"alto"}: el manejo es el mismo.`);
+    if(key==="pco2"&&((P==="macid"&&bajo)||(P==="malk"&&!bajo)))lead.push("Probable respuesta compensadora: trata el trastorno metabólico primario, no la PCO₂.");
+    if(key==="hco3"&&((P==="racid"&&!bajo)||(P==="ralk"&&bajo)))lead.push("Probable compensación renal: trata el trastorno respiratorio primario.");
+    if(key==="hco3"&&bajo&&r&&r.agKnown)lead.push(`Anión gap corregido ${r1(r.agc)}: ${r.agc>12?"orienta a ganancia de ácido fijo":"orienta a pérdida de bicarbonato (acidosis hiperclorémica)"}.`);
+    if(k==="lac"&&!bajo&&r&&r.macidType==="ag")lead.push("Con AG elevado, la acidosis láctica explica el trastorno.");
+    if(key==="po2a"&&bajo&&ox)lead.push(ox.aaHi?`Gradiente A-a aumentado (${r1(ox.aa)}): la causa es pulmonar (V/Q, difusión o cortocircuito).`:`Gradiente A-a normal (${r1(ox.aa)}): piensa en hipoventilación, altitud o FiO₂ baja.`);
+    let body=TX[key][dir]||[];
+    if(key==="hco3"&&bajo)body=!r||r.D.has("macid")?[...(r&&r.macidType==="hiper"?[]:TX.hco3.ag),...(r&&r.macidType==="ag"?[]:TX.hco3.nag)]:[];
+    const items=[...lead.map(l=>`<li><em>${l}</em></li>`),...body.map(s=>`<li>${src(s)}</li>`)].join("");
+    return `<div class="cz ${dir}"><h4>${LB(k)} ${V[k]} ${UN[k]} <small>(referencia ${fmtRef(k)}, ${bajo?"bajo":"alto"})</small></h4><ul>${items}</ul></div>`;
+  }).join("");
+  return `<h3>Tratamiento probable por valor alterado</h3>${cards}`;
+}
+
+const EMPTY=`<p class="empty">Elige el tipo de muestra y captura los valores.</p>`;
+
+function analyze(){
+  phSync();flagInputs();
+  const V={};IDS.forEach(k=>{const x=num(k);if(x!==null)V[k]=x});
+  const R=REF[M],shown=KEYS[M].filter(k=>V[k]!==undefined),box=$("res");if(Object.keys(V).some(k=>k!=='eb'&&V[k]<0)||(M==='art'&&V.fio2!==undefined&&(V.fio2<21||V.fio2>100))){last=null;box.innerHTML='<p class="warn">Revisa la captura: no se aceptan negativos (salvo exceso de base) y la FiO₂ va de 21 a 100 %.</p>';return}
+  if(!shown.length){last=null;box.innerHTML=EMPTY;return}
+  const out=shown.filter(k=>flag(k,V[k])),{ph,pco2:pc,hco3:hc}=V;
+  const full=ph>=6.5&&ph<=8&&pc>0&&pc<=200&&hc>0&&hc<=80;
+  const r=full?interpret(V,R):null;
+  const ox=M==="art"&&V.po2!==undefined&&pc!==undefined?oxygenation(V,num("age")):null;
+  const missing=!full&&(ph!==undefined||pc!==undefined||hc!==undefined)?`<p class="warn">Para el diagnóstico ácido-base captura pH, ${LB("pco2")} y HCO₃⁻.</p>`:"";
+  const title=r?r.title:"Sin diagnóstico ácido-base",fuera=out.map(k=>LB(k)+(flag(k,V[k])>0?" alto":" bajo"));
+  last={m:M,v:Object.fromEntries(Object.entries(V).filter(([k])=>KEYS[M].includes(k)||EXTRA.includes(k)||(M==="art"&&k==="fio2"))),dx:title,fuera};
+  box.innerHTML=`<div class="top"><button type="button" class="sm" id="copy">Copiar resumen</button></div>
+    ${r?dxBlock(r,V,ox):missing}${tableBlock(shown,out,V)}
+    ${r&&r.steps.length?`<h3>Compensación y anión gap</h3><ol>${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`:""}
+    ${ox?ox.html:""}${treatBlock(out,V,r,ox)}`;
+  $("copy").onclick=async()=>{
+    const t=`${M==="art"?"Gasometría arterial":"Gasometría venosa"}\n${title}\nFuera de rango: ${fuera.join("; ")||"ninguno"}`;
+    try{await navigator.clipboard.writeText(t);$("copy").textContent="Copiado"}catch(e){$("copy").textContent="No se pudo copiar"}
+    setTimeout(()=>{const b=$("copy");if(b)b.textContent="Copiar resumen"},1800);
+  };
+}
+
+/* ============ Formulario, tipo de muestra y barra de pH ============ */
+const PHMIN=6.8,PHMAX=7.8;
+function flagInputs(){
+  IDS.forEach(k=>{
+    const e=$(k),x=num(k),f=x!==null&&REF[M][k]?flag(k,x):0;
+    e.classList.toggle("hi",f>0);e.classList.toggle("lo",f<0);
+  });
+}
+function phTrack(){
+  const R=REF[M].ph,p=v=>(v-PHMIN)/(PHMAX-PHMIN)*100,lo=p(R[0]),hi=p(R[1]);
+  $("phw").style.setProperty("--trk",`linear-gradient(90deg,var(--acid) 0 ${lo}%,var(--ok) ${lo}% ${hi}%,var(--alk) ${hi}% 100%)`);
+  $("pht").innerHTML=[PHMIN,R[0],R[1],PHMAX].map(v=>`<span style="left:${p(v)}%">${v.toFixed(2)}</span>`).join("");
+}
+function phSync(){
+  const x=num("ph");
+  $("phw").classList.toggle("vacio",x===null);
+  $("phr").value=x===null?7.4:Math.max(PHMIN,Math.min(PHMAX,x));
+}
+function setMode(m){
+  M=m;$("form").dataset.mode=m;
+  $("mA").setAttribute("aria-pressed",m==="art");$("mV").setAttribute("aria-pressed",m==="ven");
+  document.querySelectorAll(".ref[data-gk]").forEach(e=>{const k=e.dataset.gk;e.textContent=REF[M][k]?"Ref. "+fmtRef(k):""});
+  phTrack();analyze();
+}
+
+
+// ---- Calculadoras vinculadas a la nota ----
+const GASO_HTML="<div class=\"seg\" role=\"group\" aria-label=\"Tipo de muestra\">\n    <button type=\"button\" id=\"mA\" aria-pressed=\"true\">Arterial</button>\n    <button type=\"button\" id=\"mV\" aria-pressed=\"false\">Venosa</button>\n  </div>\n  <div id=\"form\" data-mode=\"art\">\n    <fieldset>\n      <legend>Valores</legend>\n      <div class=\"f\">\n        <label class=\"w\"><b>pH</b><input id=\"ph\" inputmode=\"decimal\" autocomplete=\"off\"><span class=\"ref\" data-gk=\"ph\"></span></label>\n        <div class=\"phs w vacio\" id=\"phw\"><input type=\"range\" id=\"phr\" min=\"6.8\" max=\"7.8\" step=\"0.01\" value=\"7.4\" aria-label=\"Ajustar el pH con la barra\"><div class=\"tk\" id=\"pht\"></div></div>\n        <label><b><span class=\"a\">PaCO₂</span><span class=\"v\">PvCO₂</span> (mmHg)</b><input id=\"pco2\" inputmode=\"decimal\" autocomplete=\"off\"><span class=\"ref\" data-gk=\"pco2\"></span></label>\n        <label><b><span class=\"a\">PaO₂</span><span class=\"v\">PvO₂</span> (mmHg)</b><input id=\"po2\" inputmode=\"decimal\" autocomplete=\"off\"><span class=\"ref\" data-gk=\"po2\"></span></label>\n        <label><b>HCO₃⁻ (mmol/L)</b><input id=\"hco3\" inputmode=\"decimal\" autocomplete=\"off\"><span class=\"ref\" data-gk=\"hco3\"></span></label>\n        <label><b><span class=\"a\">Lactato arterial</span><span class=\"v\">Lactato venoso</span> (mmol/L)</b><input id=\"lac\" inputmode=\"decimal\" autocomplete=\"off\"><span class=\"ref\" data-gk=\"lac\"></span></label>\n        <label class=\"a\"><b>FiO₂ (%)</b><input id=\"fio2\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"21\"><span class=\"ref\">21 al aire ambiente</span></label>\n        <label class=\"v\"><b>Exceso de base (mmol/L)</b><input id=\"eb\" inputmode=\"decimal\" autocomplete=\"off\"><span class=\"ref\" data-gk=\"eb\"></span></label>\n        <label class=\"v\"><b>SatO₂ venosa (%)</b><input id=\"sat\" inputmode=\"decimal\" autocomplete=\"off\"><span class=\"ref\" data-gk=\"sat\"></span></label>\n        <label class=\"v\"><b>TCO₂ (mmol/L)</b><input id=\"tco2\" inputmode=\"decimal\" autocomplete=\"off\"><span class=\"ref\" data-gk=\"tco2\"></span></label>\n      </div>\n    </fieldset>\n    <fieldset>\n      <legend>Datos adicionales</legend>\n      <div class=\"f\">\n        <label><b>Na⁺ (mEq/L)</b><input id=\"na\" inputmode=\"decimal\" autocomplete=\"off\"></label>\n        <label><b>Cl⁻ (mEq/L)</b><input id=\"cl\" inputmode=\"decimal\" autocomplete=\"off\"></label>\n        <label><b>Albúmina (g/dL)</b><input id=\"alb\" inputmode=\"decimal\" autocomplete=\"off\"></label>\n        <label><b>Glucosa (mg/dL)</b><input id=\"glu\" inputmode=\"decimal\" autocomplete=\"off\"></label>\n      </div>\n    </fieldset>\n  </div>\n  ";
+const PFILL=[{p:'peso',t:'talla'},{s:'sis',d:'dia'},{e:'@age',p:'peso',x:'@fem'},{},{f:'@fr22',s:'@tas100'},{p:'peso'}];
+const ageY=p=>{const b=new Date(p.dob+'T00:00');return p.dob&&!isNaN(b)?+((Date.now()-b)/315576e5).toFixed(1):''};
+const nv=k=>gv(k)?gv(k).value:'';
+function push(k,t){const e=gv(k);if(!e)return;e.value=(e.value?e.value+'\n':'')+t;e.dispatchEvent(new Event('input',{bubbles:true}))}
+const ccard=(i,note)=>`<details class="card" ${note?'':'open'}><summary><b>${CALC[i].n}</b></summary><div class="grid" style="margin-top:8px">${CALC[i].f.map(([k,l,t])=>`<div><label>${l}</label><input type="${t||'number'}" step="any" data-c="${i}" data-k2="${k}" oninput="cc(${i})"></div>`).join('')}</div><div id="cr${i}" class="kv"><b>Resultado</b><span>—</span></div>${note?`<div class="row"><button onclick="cfill(${i})">Tomar datos de la nota</button><button class="p" onclick="cadd(${i})">Agregar a la nota (O)</button></div>`:''}<small class="mu">${CALC[i].w}</small></details>`;
+const gasoBlock=note=>`<details class="card" ${note?'':'open'}><summary><b>Gasometría arterial y venosa</b></summary><div class="gaso" style="margin-top:10px"><div class="gg"><section class="card"><div class="f" style="margin-bottom:12px"><label><b>Edad (años)</b><input id="age" inputmode="decimal" autocomplete="off"></label></div>${GASO_HTML}<div class="btns"><button class="main" id="go" type="button">Interpretar</button><button id="clr" type="button">Limpiar</button>${note?`<button type="button" onclick="gfill()">Tomar datos de la nota</button><button class="main" type="button" onclick="gaddNote()">Agregar a la nota</button>`:''}</div><small id="gtm" class="mu"></small></section><section class="card" id="res" aria-live="polite"></section></div></div></details>`;
+const calcPanel=()=>`<details class="card" id="cpanel"><summary><b>🧮 Calculadoras de la nota</b> <span class="mu">· los resultados se agregan al apartado O (y la interpretación de gasometría también al A)</span></summary><div style="margin-top:10px">${gasoBlock(1)}${CALC.map((c,i)=>ccard(i,1)).join('')}</div></details>`;
+function calcView(){sel=null;renderSide();$('main').innerHTML='<h2>Calculadoras clínicas</h2><p class="mu">Apoyo para el cálculo; no sustituyen el juicio clínico. Dentro de una nota médica las encontrarás vinculadas para agregar sus resultados.</p>'+gasoBlock(0)+CALC.map((c,i)=>ccard(i,0)).join('');gasoInit()}
+const SP={
+ '@age':p=>ageY(p),'@age65':p=>p.dob?+(ageY(p)>=65):'','@gt65':p=>p.dob?+(Math.floor(ageY(p))>65):'','@fem':p=>p.sex==='Femenino'?1:p.sex==='Masculino'?0:'',
+ '@fr22':()=>nv('fr')?+(+nv('fr')>=22):'','@fr30':()=>nv('fr')?+(+nv('fr')>=30):'','@tas100':()=>nv('sis')?+(+nv('sis')<=100):'',
+ '@pa':()=>nv('sis')&&nv('dia')?+(+nv('sis')<90||+nv('dia')<=60):'','@sis160':()=>nv('sis')?+(+nv('sis')>160):'',
+ '@o2':()=>{const t=nz(nv('o2'));if(!t)return'';if(/puntas|canula|mascarilla|reservorio|venturi|cpap|bipap|vmni|ventilad|intubad|alto flujo|[1-9]\d*\s*(l\b|l\/|lpm|litro)/.test(t))return 1;if(/^(aa|a\/a|a\.a|no|sin|ningun\w*|21\s*%|0(\s*l\w*)?$)(?![a-z])|aire|ambiente/.test(t))return 0;return /oxigeno|\bo2\b|suplement|^si\b/.test(t)?1:''},
+ '@conc':()=>{const t=nz(nv('conc')).replace(/\b(sin|niega|ni|no)\s+(datos de\s+)?(confus|desorient|somnol)\w*/g,'');if(/desorient|\b(no|in)\s?(esta )?(alerta|orientad|consciente)|confus|somnol|estupor|\bcoma\b|inconsc|obnubil|no responde|al dolor|a la voz|agitad|delir/.test(t))return 1;return /alerta|orientad|cons?ciente|despiert/.test(t)?0:''}
+};
+function cfill(i){const p=P_();Object.entries(PFILL[i]).forEach(([k,s])=>{const v=s[0]==='@'?SP[s](p):nv(s);const e=document.querySelector(`[data-c="${i}"][data-k2="${k}"]`);if(e)e.value=v});cc(i)}
+function cadd(i){
+ const res=$('cr'+i).querySelector('span').textContent;if(!res||/^(—|Completa)/.test(res))return;
+ const ins=[...document.querySelectorAll(`[data-c="${i}"]`)].filter(e=>e.value).map(e=>e.parentNode.querySelector('label').textContent+' '+e.value).join('; ');
+ push('otros',`${CALC[i].n}: ${res} (${ins})`);$('cr'+i).insertAdjacentHTML('beforeend',' <small class="tag">✓ agregado a O</small>');
+}
+function gfill(){const p=P_();if(p&&ageY(p)!=='')$('age').value=ageY(p);if(nv('glu'))$('glu').value=nv('glu');analyze()}
+function gaddNote(){
+ if(!last||!last.dx){$('gtm').textContent='Captura los valores e interpreta primero.';return}
+ const V=last.v,m=last.m,X={na:'Na⁺',cl:'Cl⁻',alb:'Albúmina',glu:'Glucosa',fio2:'FiO₂ %'};
+ const vals=KEYS[m].filter(k=>V[k]!==undefined).map(k=>`${LB(k,m)} ${V[k]} ${UN[k]}`.trim());
+ Object.keys(X).forEach(k=>{if(V[k]!==undefined)vals.push(`${X[k]} ${V[k]}`)});
+ const t=m==='art'?'arterial':'venosa';
+ push('otros',`Gasometría ${t}: ${vals.join(', ')}.`);
+ push('interp',`Gasometría ${t}: ${last.dx}.${last.fuera.length?' Fuera de rango: '+last.fuera.join(', ')+'.':''}`);
+ $('gtm').textContent='Agregado: valores en O e interpretación en A.';
+}
+function gasoInit(){
+ last=null;M='art';
+ [...IDS,'age'].forEach(k=>$(k).addEventListener('input',analyze));
+ $('phr').addEventListener('input',()=>{$('ph').value=(+$('phr').value).toFixed(2);analyze()});
+ $('go').onclick=analyze;$('mA').onclick=()=>setMode('art');$('mV').onclick=()=>setMode('ven');
+ $('clr').onclick=()=>{[...IDS,'age'].forEach(k=>$(k).value='');analyze()};
+ setMode('art');
+}
+
+// ---- Calculadoras adicionales ----
+const bsum=(v,ks)=>ks.every(k=>v[k]===0||v[k]===1)?ks.reduce((a,k)=>a+v[k],0):null;
+const isum=(v,ks,m)=>ks.every(k=>Number.isInteger(v[k])&&v[k]>=0&&v[k]<=m)?ks.reduce((a,k)=>a+v[k],0):null;
+CALC.push(
+{n:'NEWS2 (alerta temprana, adultos)',f:[['r','FR (rpm)'],['s','SatO₂ (%), escala 1'],['o','O₂ suplementario (1 = sí, 0 = aire)'],['t','TA sistólica (mmHg)'],['f','FC (lpm)'],['c','Conciencia (0 = alerta, 1 = confusión nueva / V / P / U)'],['x','Temperatura (°C)']],
+ r:v=>{if(![v.r,v.s,v.t,v.f,v.x].every(isFinite)||![v.o,v.c].every(x=>x===0||x===1))return null;
+  const a=[v.r<=8?3:v.r<=11?1:v.r<=20?0:v.r<=24?2:3,v.s<=91?3:v.s<=93?2:v.s<=95?1:0,v.o?2:0,v.t<=90?3:v.t<=100?2:v.t<=110?1:v.t<=219?0:3,v.f<=40?3:v.f<=50?1:v.f<=90?0:v.f<=110?1:v.f<=130?2:3,v.c?3:0,v.x<=35?3:v.x<=36?1:v.x<=38?0:v.x<=39?1:2],s=a.reduce((x,y)=>x+y,0);
+  return s+' puntos · '+(s>=7?'riesgo ALTO: respuesta de emergencia':s>=5?'riesgo medio: valoración urgente':a.includes(3)?'riesgo bajo-medio: un parámetro con 3 puntos requiere valoración urgente':'riesgo bajo')},
+ w:'Usa la escala 1 de SatO₂; en hipercapnia crónica con objetivo 88–92 % se emplea la escala 2, que no está incluida. No es válida en embarazo ni en menores de 16 años.'},
+{n:'CURB-65 (neumonía adquirida en la comunidad)',f:[['c','Confusión nueva (1/0)'],['u','Urea > 7 mmol/L o BUN > 19 mg/dL (1/0)'],['r','FR ≥ 30 rpm (1/0)'],['p','TAS < 90 o TAD ≤ 60 mmHg (1/0)'],['e','Edad ≥ 65 años (1/0)']],
+ r:v=>{const s=bsum(v,['c','u','r','p','e']);return s===null?null:s+' / 5 · '+(s<=1?'riesgo bajo: considerar manejo ambulatorio':s===2?'riesgo intermedio: considerar hospitalización':'riesgo alto: hospitalizar, valorar UCI si es 4–5')},
+ w:'Apoyo a la decisión del sitio de atención; considera comorbilidades, saturación y contexto social.'},
+{n:'CHA₂DS₂-VA (fibrilación auricular)',f:[['a','Edad (años)'],['x','Sexo (1 = mujer, 0 = hombre)'],['i','Insuficiencia cardíaca / disfunción VI (1/0)'],['h','Hipertensión (1/0)'],['d','Diabetes (1/0)'],['e','EVC, AIT o tromboembolia previa (1/0)'],['v','Enfermedad vascular: infarto, EAP, placa aórtica (1/0)']],
+ r:v=>{const b=bsum(v,['x','i','h','d','e','v']);if(b===null||!(v.a>=18&&v.a<=120))return null;const s=b-v.x+v.e+(v.a>=75?2:v.a>=65?1:0),t=s>=2?'anticoagulación recomendada':s===1?'considerar anticoagulación':'riesgo bajo';return s+' puntos · '+t},
+ w:'Umbrales según ESC 2020 (hombres ≥ 2; el sexo ya no puntúa). Verifica la guía vigente y valora siempre el riesgo hemorrágico (HAS-BLED).'},
+{n:'HAS-BLED (riesgo hemorrágico)',f:[['h','Hipertensión no controlada, PAS > 160 (1/0)'],['r','Función renal anormal (1/0)'],['l','Función hepática anormal (1/0)'],['e','EVC previo (1/0)'],['b','Sangrado previo o predisposición (1/0)'],['i','INR lábil (1/0)'],['a','Edad > 65 años (1/0)'],['d','Antiplaquetarios o AINE (1/0)'],['o','Alcohol (1/0)']],
+ r:v=>{const s=bsum(v,['h','r','l','e','b','i','a','d','o']);return s===null?null:s+' / 9 · '+(s>=3?'riesgo hemorrágico alto: corrige factores modificables y vigila de cerca':'riesgo bajo a moderado')},
+ w:'Un puntaje alto no contraindica por sí solo la anticoagulación; sirve para corregir factores modificables.'},
+{n:'APGAR (recién nacido)',f:[['f','Frecuencia cardíaca (0 ausente, 1 < 100, 2 ≥ 100)'],['r','Esfuerzo respiratorio (0-2)'],['t','Tono muscular (0-2)'],['i','Irritabilidad refleja (0-2)'],['c','Color (0 pálido o azul, 1 acrocianosis, 2 rosado)']],
+ r:v=>{const s=isum(v,['f','r','t','i','c'],2);return s===null?null:s+' / 10 · '+(s>=7?'normal':s>=4?'depresión moderada':'depresión grave')},
+ w:'Se registra al minuto 1 y al minuto 5. No debe retrasar la reanimación neonatal.'},
+{n:'FLACC (dolor pediátrico, menores de 7 años o no verbales)',f:[['f','Cara (0-2)'],['l','Piernas (0-2)'],['a','Actividad (0-2)'],['c','Llanto (0-2)'],['k','Capacidad de consuelo (0-2)']],
+ r:v=>{const s=isum(v,['f','l','a','c','k'],2);return s===null?null:s+' / 10 · '+(s===0?'relajado y cómodo':s<=3?'malestar leve':s<=6?'dolor moderado':'dolor intenso')},
+ w:'Reevalúa tras la analgesia. En niños que se expresan verbalmente usa una escala de autoinforme.'},
+{n:'Filtrado glomerular estimado (CKD-EPI 2021)',f:[['c','Creatinina sérica (mg/dL)'],['e','Edad (años)'],['x','Sexo (1 = mujer, 0 = hombre)']],
+ r:v=>{if(!(v.c>0&&v.e>=18&&v.e<=120&&(v.x===0||v.x===1)))return null;const k=v.x?0.7:0.9,a=v.x?-0.241:-0.302,q=v.c/k,g=142*Math.pow(Math.min(q,1),a)*Math.pow(Math.max(q,1),-1.2)*Math.pow(0.9938,v.e)*(v.x?1.012:1);return g.toFixed(0)+' mL/min/1.73 m² · categoría '+(g>=90?'G1':g>=60?'G2':g>=45?'G3a':g>=30?'G3b':g>=15?'G4':'G5')},
+ w:'Solo adultos con función renal estable. La categoría de enfermedad renal requiere persistencia mayor de 3 meses. Para dosificar fármacos, valora también Cockcroft-Gault.'},
+{n:'IMC (adultos)',f:[['p','Peso (kg)'],['t','Talla (cm)']],
+ r:v=>{const x=v.p/Math.pow(v.t/100,2);return v.p>0&&v.t>0&&isFinite(x)?x.toFixed(1)+' kg/m² · '+(x<18.5?'bajo peso':x<25?'normal':x<30?'sobrepeso':x<35?'obesidad grado I':x<40?'obesidad grado II':'obesidad grado III'):null},
+ w:'Clasificación de la OMS para adultos; en niños se interpreta con percentiles por edad y sexo.'},
+{n:'Peso ideal (Devine)',f:[['t','Talla (cm)'],['x','Sexo (1 = mujer, 0 = hombre)']],
+ r:v=>{const i=v.t/2.54;if(!(i>0)||!(v.x===0||v.x===1))return null;return (((v.x?45.5:50))+2.3*Math.max(i-60,0)).toFixed(1)+' kg'},
+ w:'Fórmula de referencia para adultos; por debajo de 152 cm se muestra el peso base.'},
+{n:'Escala de Bishop',f:[['d','Dilatación (cm)'],['b','Borramiento (%)'],['e','Estación (−3 a +3)'],['c','Consistencia (0 firme, 1 media, 2 blanda)'],['p','Posición (0 posterior, 1 media, 2 anterior)']],
+ r:v=>{if(![v.d,v.b,v.e].every(isFinite)||![v.c,v.p].every(x=>x===0||x===1||x===2))return null;const s=(v.d>=5?3:v.d>=3?2:v.d>=1?1:0)+(v.b>=80?3:v.b>=60?2:v.b>=40?1:0)+(v.e>=1?3:v.e>=-1?2:v.e>=-2?1:0)+v.c+v.p;return s+' / 13 · '+(s>=8?'cuello favorable':s>=6?'cuello intermedio':'cuello desfavorable')},
+ w:'Apoyo para valorar la inducción del trabajo de parto; no sustituye la valoración obstétrica.'},
+{n:'Edad gestacional y FPP por FUM',f:[['f','Fecha de última menstruación','date']],
+ r:v=>{const d=Math.floor((Date.now()-v.f)/864e5);if(!isFinite(d)||d<0||d>320)return null;return Math.floor(d/7)+' sem '+d%7+' d · FPP '+new Date(v.f+280*864e5).toLocaleDateString('es-MX',{dateStyle:'long'})+' (Naegele)'},
+ w:'Válida con FUM confiable y ciclos de 28 días. Si hay duda, confirma con ultrasonido del primer trimestre.'}
+);
+PFILL.push({r:'fr',s:'spo2',o:'@o2',t:'sis',f:'fc',c:'@conc',x:'temp'},{c:'@conc',r:'@fr30',p:'@pa',e:'@age65'},{a:'@age',x:'@fem'},{h:'@sis160',a:'@gt65'},{},{},{e:'@age',x:'@fem'},{p:'peso',t:'talla'},{t:'talla',x:'@fem'},{},{f:'fum'});
+
+// ---- PWA: service worker (solo si se aloja en https o localhost) ----
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(()=>{
+ [['apple-touch-icon','icon-192.png']].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)});
+}).catch(()=>{});
+navigator.storage?.persist?.();
+// ---- Clave de recuperación (segunda llave de la misma clave de datos) ----
+const limpia=c=>c.toUpperCase().replace(/[^0-9A-F]/g,'');
+const recKey=async c=>crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',TE.encode(limpia(c))),'AES-GCM',false,['encrypt','decrypt']);
+async function offerRec(){
+  const m=await idbGet('meta');if(!m||m.rec||!KEY)return;
+  const code=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{5}/g).join('-');
+  const rec=await enc(b64(await crypto.subtle.exportKey('raw',KEY)),await recKey(code));
+  $('lock').style.display='flex';$('app').style.visibility='hidden';
+  $('lock').innerHTML=`<div class="card" style="max-width:430px;width:100%"><h2>Clave de recuperación</h2><p>Anótala o imprímela y guárdala fuera de este equipo. Solo se muestra ahora. Quien la tenga puede abrir tus expedientes.</p><p style="font:700 18px monospace;user-select:all;overflow-wrap:anywhere">${code}</p><div class="row"><button class="p" id="rok">Ya la guardé</button></div></div>`;
+  $('rok').onclick=async()=>{await idbPutMany([['meta',{...m,rec}]]);$('lock').style.display='none';$('lock').innerHTML='';$('app').style.visibility='visible'};
+}
+function recUI(err){
+  $('lock').innerHTML=`<div class="card" style="max-width:430px;width:100%"><h2>Recuperar acceso</h2><label>Clave de recuperación</label><input id="rc" autocomplete="off"><label>Nueva contraseña (mínimo 8)</label><input id="r1" type="password" autocomplete="new-password"><label>Confirmar</label><input id="r2" type="password" autocomplete="new-password"><div class="row"><button class="p" id="rgo">Recuperar</button><button onclick="lockUI('unlock')">Volver</button></div><p role="alert">${err||''}</p></div>`;
+  $('rgo').onclick=recover;
+}
+async function recover(){
+  const code=$('rc').value,p=$('r1').value;
+  if(p.length<8||p!==$('r2').value)return recUI('Revisa la contraseña: mínimo 8 caracteres y ambas iguales.');
+  $('rgo').disabled=true;
+  let old,real,acad;
+  try{
+    const m=await idbGet('meta');if(!m.rec)return recUI('Esta base no tiene clave de recuperación.');
+    old=await crypto.subtle.importKey('raw',unb64(await dec(m.rec,await recKey(code))),'AES-GCM',true,['encrypt','decrypt']);
+    const load=async k=>{const r=await idbGet(k);return r?norm(await dec(r,old)):fresh()};
+    real=await load('data:real');acad=await load('data:acad');
+  }catch(e){await new Promise(r=>setTimeout(r,Math.min(++fails,5)*1000));return recUI('Clave de recuperación incorrecta.')}
+  try{
+    SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await derive(p,SALT);dbs={real,acad};acad.cfg=real.cfg;
+    await idbPutMany([['meta',{salt:SALT,check:await enc({ok:1})}],['data:real',await enc(real)],['data:acad',await enc(acad)]]);
+    fails=0;enter();log('Contraseña restablecida con clave de recuperación');save();
+  }catch(e){recUI('No se pudo guardar: '+esc(e.message))}
+}
+const lockUI0=lockUI;lockUI=(k,e)=>{lockUI0(k,e);if(k==='unlock'){const b=document.createElement('button');b.textContent='¿Olvidaste tu contraseña?';b.style.marginTop='8px';b.onclick=()=>recUI();$('lock').firstElementChild.appendChild(b)}};
+const enter0=enter;enter=()=>{enter0();offerRec()};
+const chPass0=chPass;chPass=async()=>{await chPass0();offerRec()};
+// ---- Botón "atrás": regresa dentro de la app ----
+history.pushState(null,'');
+addEventListener('popstate',()=>{history.pushState(null,'');if(!KEY||$('lock').style.display==='flex')return;if($('nd'))auto(1);if(sel&&!$('main').querySelector('.hdr'))detail();else{sel=null;renderSide();home()}});
+let dupOk='';
+// ---- Eliminar borradores (las notas firmadas no se borran) ----
+const nForm0=nForm;nForm=(type,id)=>{nForm0(type,id);if(!cur||cur.st!=='b')return;
+  const b=document.createElement('button');b.className='d';b.textContent='Eliminar borrador';
+  b.onclick=()=>{if(!b.dataset.a){b.dataset.a=1;b.textContent='Confirmar eliminación';return}
+    clearTimeout(tm);pend=null;const p=P_();p.notes=p.notes.filter(n=>n!==cur);cur=null;log('Borrador eliminado',p.id);save();detail()};
+  $('main').firstElementChild.appendChild(b)};
+// ---- Anular recetas ----
+const rView0=rView;rView=id=>{rView0(id);const p=P_(),r=p.recetas.find(x=>x.id===id);if(r.anul)return;
+  const d=document.createElement('div');d.className='row';d.innerHTML='<input placeholder="Motivo de anulación" aria-label="Motivo de anulación" style="width:220px"><button class="d">Anular receta</button>';
+  d.lastChild.onclick=()=>{const m=d.firstChild.value.trim();if(!m){d.firstChild.focus();return}
+    r.anul={t:now(),by:db.cfg.medico||'sin nombre',r:m};log('Receta anulada',p.id);save();rView(id)};
+  $('main').firstElementChild.appendChild(d)};
+const cfgView0=cfgView;cfgView=()=>{cfgView0();
+  const c=$('c_o').parentNode,d=document.createElement('div');d.innerHTML='<label for="c_d">Domicilio del consultorio</label><input id="c_d">';c.after(d);$('c_d').value=db.cfg.domicilio||'';
+  // 19: respaldo como archivo
+  const r=document.createElement('div');r.className='row';r.innerHTML='<button class="p">Descargar respaldo (archivo)</button><label>Abrir archivo de respaldo <input type="file" accept=".json,application/json"></label>';
+  r.firstChild.onclick=async()=>{await bkOut();if(!$('bk').value)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('bk').value],{type:'application/json'}));a.download='medinota-respaldo-'+new Date().toLocaleDateString('en-CA')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);db.cfg.ultimoResp=Date.now();save()};
+  r.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(f){$('bk').value=await f.text();ok2=false;$('bm').textContent='Archivo cargado. Escribe su contraseña y presiona Restaurar.'}};
+  $('bk').before(r)};
+const cfgSave0=cfgSave;cfgSave=()=>{db.cfg.domicilio=$('c_d').value.trim();cfgSave0()};
+const home0=home;home=()=>{home0();if(db.patients.length&&Date.now()-(db.cfg.ultimoResp||0)>7*864e5){const a=document.createElement('div');a.className='alert';a.innerHTML='Hace más de 7 días que no descargas un respaldo. <button>Ir a respaldo</button>';a.lastChild.onclick=()=>cfgView();$('main').prepend(a)}};
+// 29: registro de consentimiento
+const detail0=detail;detail=()=>{detail0();const p=P_();if(!p)return;const d=document.createElement('div');d.className='card';
+  if(p.consent)d.textContent='Consentimiento de datos registrado: '+fmt(p.consent.t)+' · '+p.consent.by;
+  else{d.innerHTML='<label><input type="checkbox" style="width:auto"> Tengo el consentimiento firmado del paciente para tratar sus datos</label>';d.querySelector('input').onchange=()=>{p.consent={t:now(),by:db.cfg.medico||'sin nombre'};log('Consentimiento registrado',p.id);save();detail()}}
+  $('main').querySelector('.hdr').after(d)};
+// 52: aviso de nueva versión
+if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{const b=document.createElement('button');b.className='p';b.textContent='Hay una versión nueva · Actualizar';b.style.cssText='position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99';b.onclick=async()=>{if($('nd'))auto(1);await flush();location.reload()};document.body.appendChild(b)});
+// 35: pestañas con nombre completo
+const nForm1=nForm;nForm=(t,i)=>{nForm1(t,i);for(const [k,n] of [['S','Subjetivo'],['O','Objetivo'],['A','Análisis'],['P','Plan']])$('tb_'+k).textContent=n};
+// 38 y 49: botón de tema e indicador de conexión
+{const bar=document.createElement('div');bar.style.cssText='position:fixed;right:12px;top:calc(6px + env(safe-area-inset-top,0px));z-index:20;display:flex;gap:6px;align-items:center';
+const st=document.createElement('small'),b=document.createElement('button'),h=document.documentElement;
+const red=()=>st.textContent=navigator.onLine?'● En línea':'○ Sin conexión';
+const pon=t=>{if(t)h.dataset.theme=t};try{pon(localStorage.getItem('medinota-tema'))}catch(e){}
+b.textContent='◐';b.setAttribute('aria-label','Cambiar tema claro u oscuro');
+b.onclick=()=>{const t=(h.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='light'?'dark':'light';pon(t);try{localStorage.setItem('medinota-tema',t)}catch(e){}};
+addEventListener('online',red);addEventListener('offline',red);red();bar.append(st,b);document.body.appendChild(bar)}
+// 5 y 46: expediente completo y formato de consentimiento
+function hoja(titulo,texto){$('main').innerHTML=`<div class="card"><h2>${esc(titulo)}</h2><div style="white-space:pre-wrap">${esc(texto)}</div><div class="row"><button onclick="detail()">← Volver</button><button class="p" onclick="window.print()">Descargar PDF</button></div></div>`}
+function expediente(){const p=P_();hoja('Expediente completo · '+p.name,[...PF,...PA].filter(([k])=>p[k]).map(([k,l])=>l+': '+p[k]).join('\n')+
+  [...p.notes].sort((a,b)=>a.date.localeCompare(b.date)).map(n=>'\n\n──────────\n'+(n.anul?'ANULADA: '+n.anul.r+'\n':n.by?'':'BORRADOR\n')+noteText(p,n)).join('')+
+  (p.recetas||[]).map(r=>'\n\n──────────\n'+(r.anul?'ANULADA · ':'')+'Receta '+fmt(r.t)+'\n'+r.items.map(i=>[i.gen,i.dosis,i.via,i.frec,i.dur].join(' · ')).join('\n')+'\n'+r.by).join(''))}
+function consentimiento(){const p=P_();hoja('Consentimiento para el tratamiento de datos personales de salud',`Fecha: ${new Date().toLocaleDateString('es-MX')}\nPaciente: ${p.name}\nResponsable: ${db.cfg.medico||'________'}\nDomicilio del responsable: ${db.cfg.domicilio||'________'}\n\nAutorizo de forma expresa y por escrito el tratamiento de mis datos personales, incluidos los de salud, para mi atención médica y la integración de mi expediente clínico. He recibido el aviso de privacidad y sé que puedo acceder a mis datos, rectificarlos, cancelarlos, oponerme a su uso y revocar este consentimiento ante el responsable.\n\nNombre y firma del paciente o representante: ______________________\n\nFirma del responsable: ______________________`)}
+const detail1=detail;detail=()=>{detail1();if(!P_())return;const d=document.createElement('div');d.className='row';d.innerHTML='<button onclick="expediente()">Expediente completo (PDF)</button><button onclick="consentimiento()">Formato de consentimiento</button>';$('main').querySelector('.hdr').after(d)};
+// 43: exploración normal (solo llena campos vacíos)
+const NORMAL={e_gral:'Alerta, orientado, hidratado, sin datos de dificultad.',e_cab:'Normocéfalo, cuello sin adenomegalias.',e_neu:'Sin déficit motor ni sensitivo aparente.',e_car:'Ruidos cardiacos rítmicos, sin soplos; llenado capilar menor de 2 s.',e_res:'Murmullo vesicular presente, sin ruidos agregados.',e_dig:'Abdomen blando, no doloroso, peristalsis presente.'};
+const nForm2=nForm;nForm=(t,i)=>{nForm2(t,i);const f=$('main').querySelector('[data-k^="e_"]');if(!f)return;const b=document.createElement('button');b.textContent='Exploración normal (revisa cada campo)';
+  b.onclick=()=>{for(const k in NORMAL){const e=$('main').querySelector(`[data-k="${k}"]`);if(e&&!e.value){e.value=NORMAL[k];e.dispatchEvent(new Event('input',{bubbles:true}))}}};
+  (f.closest('.card')||f.parentNode).prepend(b)};
+// 36: buscador de calculadoras
+const calcView0=calcView;calcView=()=>{calcView0();const q=document.createElement('input');q.placeholder='Buscar calculadora…';q.setAttribute('aria-label','Buscar calculadora');
+  const cs=[...$('main').children].slice(2);q.oninput=()=>cs.forEach(c=>c.style.display=plano(c.textContent).includes(plano(q.value))?'':'none');$('main').children[1].after(q)};
+// 37: etiquetas ligadas a sus campos
+let nl=0;new MutationObserver(()=>document.querySelectorAll('label:not([for])').forEach(l=>{if(l.querySelector('input,select,textarea'))return;const c=l.parentNode.querySelector('input,select,textarea');if(c){c.id=c.id||'lb'+ ++nl;l.htmlFor=c.id}})).observe(document.body,{childList:true,subtree:true});
+// 42 y 66-72: CIE-10 (catálogo DGIS, abril 2024)
+{const SIN={hta:'hipertension esencial',iam:'infarto agudo del miocardio',ivu:'infeccion de vias urinarias',dm2:'diabetes mellitus tipo 2',dm:'diabetes mellitus',epoc:'enfermedad pulmonar obstructiva cronica',evc:'accidente vascular encefalico',ira:'insuficiencia renal aguda',erc:'enfermedad renal cronica',eda:'diarrea',irc:'insuficiencia renal cronica',tce:'traumatismo intracraneal',fa:'fibrilacion auricular',icc:'insuficiencia cardiaca congestiva'};
+let idx,box,campo;
+const CAMPOS=['dx','dx2','dxing','problemas','cie'];
+const buscar=q=>{idx=idx||(window.CIE||[]).map(c=>[plano(c[0]+' '+c[1]),c]);const t=plano(SIN[plano(q)]||q).split(/\s+/).filter(Boolean);
+  const f=w=>idx.filter(x=>w.every(p=>x[0].includes(p))).slice(0,12).map(x=>x[1]);
+  const r=f(t);if(r.length)return r;
+  const uno=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))};
+  return idx.filter(x=>{const ws=x[0].split(/[^a-z0-9]+/);return t.every(p=>ws.some(w=>p.length>3?uno(p,w)||uno(p,w.slice(0,p.length)):w.startsWith(p)))}).slice(0,12).map(x=>x[1])};
+const dias=v=>v==='NO'?null:parseInt(v)*({H:1/24,D:1,M:30.4375,A:365.25}[v.slice(-1)]);
+const aviso=c=>{const p=P_(),m=[];if(!p||c.length<3)return'';const[, ,sx,a,b]=c;
+  if((sx==='MUJER'&&p.sex==='Masculino')||(sx==='HOMBRE'&&p.sex==='Femenino'))m.push('código propio de '+sx.toLowerCase());
+  if(p.dob){const d=(new Date($('nd')?.value||Date.now())-new Date(p.dob+'T00:00'))/864e5,mn=dias(a),mx=dias(b);if((mn!==null&&d<mn)||(mx!==null&&d>mx+(b.endsWith('A')?365:0)))m.push('edad fuera del intervalo '+a+' a '+b)}
+  return m.join('; ')};
+const cerrar=()=>{box?.remove();box=null};
+function elegir(c){const e=campo,k=e.dataset.k,txt=c[1]+' ('+c[0]+')';
+  if(k==='dx'||k==='cie'){const d=$('main').querySelector('[data-k="dx"]'),x=$('main').querySelector('[data-k="cie"]');if(d)d.value=c[1];if(x)x.value=c[0]}
+  else{const l=e.value.split('\n');l[l.length-1]=txt;e.value=l.join('\n')+(e.tagName==='TEXTAREA'?'\n':'')}
+  db.cfg.cieRec=[c[0],...(db.cfg.cieRec||[]).filter(x=>x!==c[0])].slice(0,8);save();cerrar();e.dispatchEvent(new Event('change',{bubbles:true}));auto(1);
+  const w=aviso(c);if(w){const m=$('msg');if(m)m.innerHTML=`<div class="alert">⚠ ${esc(c[0])}: ${esc(w)}. Verifica el diagnóstico.</div>`;alerta(e,w)}}
+const alerta=(e,w)=>{const d=document.createElement('div');d.className='alert';d.textContent='⚠ '+w;e.after(d);setTimeout(()=>d.remove(),8000)};
+function sugerir(e){const k=e.target.dataset?.k;if(!CAMPOS.includes(k))return;cerrar();campo=e.target;
+  if(e.type==='input'&&e.isTrusted&&k==='dx'){const x=$('main').querySelector('[data-k="cie"]');if(x)x.value=''}
+  const q=campo.value.split('\n').pop().trim();
+  const r=q.length>=2?buscar(q):!q?[...new Set([...(db.cfg.cieFav||[]),...(db.cfg.cieRec||[])])].map(id=>(window.CIE||[]).find(c=>c[0]===id)).filter(Boolean):[];
+  if(!r.length)return;box=document.createElement('div');box.className='card';box.style.cssText='max-height:240px;overflow:auto;padding:4px';
+  for(const c of r){const b=document.createElement('button');b.type='button';b.textContent=c[0]+' · '+c[1];b.style.cssText='display:block;width:100%;text-align:left';b.onpointerdown=ev=>ev.preventDefault();b.onclick=()=>elegir(c);box.appendChild(b)}
+  [...box.children].forEach((b,i)=>{const id=r[i][0],w=document.createElement('div'),f=document.createElement('button'),es=()=>(db.cfg.cieFav||[]).includes(id);w.style.cssText='display:flex;gap:4px';
+    f.type='button';f.textContent=es()?'★':'☆';f.setAttribute('aria-label','Favorito '+id);f.onpointerdown=ev=>ev.preventDefault();
+    f.onclick=()=>{db.cfg.cieFav=es()?db.cfg.cieFav.filter(x=>x!==id):[...(db.cfg.cieFav||[]),id];f.textContent=es()?'★':'☆';save()};b.replaceWith(w);w.append(b,f)});
+  campo.after(box)}
+document.addEventListener('input',sugerir);document.addEventListener('focusin',sugerir);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(box&&!box.contains(document.activeElement))cerrar()},250));}
+if(navigator.locks)navigator.locks.request('medinota',{ifAvailable:true},l=>{if(!l){document.body.textContent='MediNota ya está abierta en otra pestaña. Ciérrala y recarga esta.';return}boot();return new Promise(()=>{})});else boot();
+</script>
+</body>
+</html>
